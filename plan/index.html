@@ -8,22 +8,22 @@
 <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/plan.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="app.css?v=20261128-9">
+<link rel="stylesheet" href="app.css?v=20261128-10">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/",
-  "./js/config.js": "./js/config.js?v=20261128-9",
-  "./js/data.js": "./js/data.js?v=20261128-9",
-  "./js/materials.js": "./js/materials.js?v=20261128-9",
-  "./js/hall.js": "./js/hall.js?v=20261128-9",
-  "./js/stands.js": "./js/stands.js?v=20261128-9",
-  "./js/route.js": "./js/route.js?v=20261128-9",
-  "./js/cameras.js": "./js/cameras.js?v=20261128-9",
-  "./js/render.js": "./js/render.js?v=20261128-9",
-  "./js/interact.js": "./js/interact.js?v=20261128-9",
-  "./js/trylogo.js": "./js/trylogo.js?v=20261128-9",
-  "./js/finder.js": "./js/finder.js?v=20261128-9",
-  "./js/tour.js": "./js/tour.js?v=20261128-9"
+  "./js/config.js": "./js/config.js?v=20261128-10",
+  "./js/data.js": "./js/data.js?v=20261128-10",
+  "./js/materials.js": "./js/materials.js?v=20261128-10",
+  "./js/hall.js": "./js/hall.js?v=20261128-10",
+  "./js/stands.js": "./js/stands.js?v=20261128-10",
+  "./js/route.js": "./js/route.js?v=20261128-10",
+  "./js/cameras.js": "./js/cameras.js?v=20261128-10",
+  "./js/render.js": "./js/render.js?v=20261128-10",
+  "./js/interact.js": "./js/interact.js?v=20261128-10",
+  "./js/trylogo.js": "./js/trylogo.js?v=20261128-10",
+  "./js/finder.js": "./js/finder.js?v=20261128-10",
+  "./js/tour.js": "./js/tour.js?v=20261128-10"
 } }
 </script>
 </head>
@@ -187,11 +187,12 @@
     <div class="card__org" data-card-org hidden><img data-card-logo alt=""><span data-card-org-name></span></div>
     <dl class="card__facts">
       <div><dt data-t="area">المساحة</dt><dd data-card-area></dd></div>
-      <div><dt data-t="type">الموقع</dt><dd data-card-type></dd></div>
-      <div data-card-price-row><dt data-t="price">السعر قبل الضريبة</dt><dd data-card-price></dd></div>
-      <div><dt data-t="power">الكهرباء</dt><dd data-card-power></dd></div>
-      <div><dt data-t="wifi">الإنترنت</dt><dd data-card-wifi></dd></div>
+      <div><dt data-t="type">الموقع</dt><dd><span data-card-type></span><small class="card__open" data-card-open></small></dd></div>
     </dl>
+    <p class="card__extras">
+      <span class="xchip" data-card-power><svg class="i-yes" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span data-t="power">الكهرباء</span></span>
+      <span class="xchip" data-card-wifi><svg class="i-yes" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span data-t="wifi">الإنترنت</span></span>
+    </p>
     <div class="route">
       <div class="route__head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M19 5h-8M19 5v8"/></svg>
@@ -220,12 +221,17 @@
       <p class="trylogo__note" data-t="logoNote">يبقى الشعار على جهازك، ولا يُرفع إلى أي مكان.</p>
       <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo-file hidden>
     </div>
-    <div class="card__actions">
+    <div class="card__actions" data-card-actions>
+      <div class="card__price" data-card-price-row><span data-t="priceShort">قبل الضريبة</span><b data-card-price></b></div>
       <a class="btn btn--primary" data-card-book target="_blank" rel="noopener"><span data-t="book">احجز هذا الجناح</span></a>
-      <button type="button" class="btn btn--ghost" data-action="share"><span data-t="share">نسخ رابط الجناح</span></button>
+      <button type="button" class="btn btn--ghost btn--share" data-action="share" data-t-label="share" aria-label="نسخ رابط الجناح">
+        <svg class="i-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+        <svg class="i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        <span data-t="share">نسخ رابط الجناح</span>
+      </button>
     </div>
   </aside>
 </div>
-<script type="module" src="js/main.js?v=20261128-9"></script>
+<script type="module" src="js/main.js?v=20261128-10"></script>
 </body>
 </html>

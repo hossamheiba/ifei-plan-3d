@@ -220,10 +220,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .card__org img { inline-size: 64px; block-size: 48px; object-fit: contain; flex: none; }
 /* Two rows instead of three: area, position and price across the first; electricity and internet share the second
    half and half. Without a price (a booked or reserved booth) the four make two rows of two. */
-.card__facts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 0; }
-.card__facts div { grid-column: span 2; padding: 6px 8px; border-radius: 10px; background: var(--ivory-2); min-inline-size: 0; }
-.card__facts div:nth-last-child(-n + 2),
-.card__facts:has([data-card-price-row][hidden]) div { grid-column: span 3; }
+.card__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 0; }
+.card__facts div { padding: 6px 8px; border-radius: 10px; background: var(--ivory-2); min-inline-size: 0; }
+.card__open { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+/* Electricity and internet: two marks on one line. */
+.card__extras { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.xchip { display: inline-flex; align-items: center; gap: 5px; padding-block: 4px; padding-inline: 8px 11px; border-radius: var(--pill); background: var(--ivory-2); color: var(--deep); font-size: 12px; font-weight: 800; }
+.xchip svg { inline-size: 14px; block-size: 14px; stroke: var(--em); stroke-width: 2.6; }
+.xchip .i-no, .xchip.is-no .i-yes { display: none; }
+.xchip.is-no { color: var(--muted); }
+.xchip.is-no .i-no { display: block; stroke: var(--muted); }
 .card__facts dt { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card__facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 800; color: var(--deep); line-height: 1.35; }
 
@@ -238,7 +244,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .route__doors button[aria-checked='true'] { background: #fff; color: var(--deep); border-color: #fff; }
 .route__line { margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.45; }
 .route__line b { font-size: 20px; font-weight: 900; }
-.card__actions { display: flex; gap: 8px; margin-block-start: 10px; }
+/* The decision at the card's foot: the price beside «احجز», kept in view when the card scrolls (a phone's sheet). */
+.card__actions { position: sticky; z-index: 2; inset-block-end: -12px; display: flex; align-items: center; gap: 8px; margin: 10px -14px -12px; padding: 10px 14px 12px; background: var(--ivory); border-block-start: 1px solid #ebe3d3; }
+.card__price { flex: none; display: flex; flex-direction: column; line-height: 1.2; }
+.card__price span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.card__price b { font-size: 19px; font-weight: 900; color: var(--deep); white-space: nowrap; }
+.btn--share { gap: 7px; }
+.btn--share svg { flex: none; inline-size: 18px; block-size: 18px; stroke: var(--deep); stroke-width: 2; }
+.btn--share .i-done, .btn--share.is-done .i-link { display: none; }
+.btn--share.is-done .i-done { display: block; stroke: var(--em); }
+/* Beside the price and «احجز» the link is an icon; alone (a booked booth) it keeps its words. */
+.card__actions.has-price .btn--share { flex: none; inline-size: 44px; padding: 0; }
+.card__actions.has-price .btn--share span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-block-size: 40px; padding-inline: 14px; border-radius: 12px; font-weight: 800; font-size: 14px; text-decoration: none; cursor: pointer; }
 .btn--primary { background: var(--deep); color: #fff; border: 0; }
 .btn--ghost { background: transparent; border: 1px solid #d9d0bf; color: var(--deep); }
@@ -430,6 +447,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   .dock__hint { display: none; }
   .dock button { inline-size: 38px; block-size: 38px; }
   .card { position: fixed; inset: auto 0 0 0; inline-size: auto; max-block-size: 64dvh; border-radius: 22px 22px 0 0; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); animation: sheet-in 0.4s var(--ease); }
+  .card__actions { inset-block-end: calc(-10px - env(safe-area-inset-bottom)); margin-block-end: calc(-10px - env(safe-area-inset-bottom)); padding-block-end: calc(10px + env(safe-area-inset-bottom)); }
   @keyframes sheet-in { from { transform: translateY(100%); } }
   .card__title { font-size: 23px; }
 }

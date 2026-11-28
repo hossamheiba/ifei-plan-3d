@@ -279,11 +279,20 @@ function fillCard(b, route) {
   // The sides in the order the sheet prints them, kept left to right inside Arabic text.
   $('[data-card-area]', card).textContent = `${b.area} ${w.sqm} · ⁦${fmt(b.mw, 1)}×${fmt(b.mh, 1)}⁩ ${w.metre}`;
   $('[data-card-type]', card).textContent = w.types[b.type];
+  // What the position means, from the booth's own sides: those with no neighbour or wall against them (data.js).
+  const open = b.closed ? Object.values(b.closed).filter((c) => !c).length : 0;
+  const openNote = $('[data-card-open]', card);
+  if (openNote) { openNote.hidden = !open; openNote.textContent = open ? w.openSides(open) : ''; }
   const priceRow = $('[data-card-price-row]', card);
   priceRow.hidden = state !== 'available' || !b.price;
   if (!priceRow.hidden) $('[data-card-price]', card).textContent = `${fmt(Number(b.price))} ⃁`;
-  $('[data-card-power]', card).textContent = b.power ? w.yes : w.no;
-  $('[data-card-wifi]', card).textContent = b.wifi ? w.yes : w.no;
+  for (const [key, on, label] of [['power', b.power, w.power], ['wifi', b.wifi, w.wifi]]) {
+    const mark = $(`[data-card-${key}]`, card);
+    mark.classList.toggle('is-no', !on);
+    mark.title = `${label}: ${on ? w.yes : w.no}`;
+    mark.setAttribute('aria-label', mark.title);
+  }
+  $('[data-card-actions]', card)?.classList.toggle('has-price', !priceRow.hidden);
   $$('[data-door]', card).forEach((n) => n.setAttribute('aria-checked', String(n.dataset.door === S.doorChoice)));
   $('[data-route-line]', card).innerHTML = route ? w.walk(fmt(route.length), route.door[S.lang], w.time(route.length / 1.2)) : w.noRoute;
   const book = $('[data-card-book]', card);
@@ -664,10 +673,13 @@ async function main() {
     tour?.words();
   });
   $('[data-action="share"]').addEventListener('click', async (e) => {
-    const span = e.currentTarget.querySelector('span');
+    const btn = e.currentTarget;
+    const span = btn.querySelector('span');
     try { await navigator.clipboard.writeText(location.href); } catch { /* no clipboard */ }
     span.textContent = t().copied;
-    setTimeout(() => { span.textContent = t().share; }, 2000);
+    btn.classList.add('is-done');
+    btn.title = t().copied;
+    setTimeout(() => { span.textContent = t().share; btn.classList.remove('is-done'); btn.title = t().share; }, 2000);
   });
   $$('[data-door]', card).forEach((n) => n.addEventListener('click', () => { S.doorChoice = n.dataset.door; if (S.selected) select(S.selected.id); }));
   $$('[data-seg="colour"] button').forEach((b) => b.addEventListener('click', () => { S.colourMode = b.dataset.v; setSeg('colour', S.colourMode); paint(); }));
