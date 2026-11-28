@@ -8,9 +8,23 @@
 <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/plan.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261128-7">
 <script type="importmap">
-{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+{ "imports": {
+  "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/",
+  "./js/config.js": "./js/config.js?v=20261128-7",
+  "./js/data.js": "./js/data.js?v=20261128-7",
+  "./js/materials.js": "./js/materials.js?v=20261128-7",
+  "./js/hall.js": "./js/hall.js?v=20261128-7",
+  "./js/stands.js": "./js/stands.js?v=20261128-7",
+  "./js/route.js": "./js/route.js?v=20261128-7",
+  "./js/cameras.js": "./js/cameras.js?v=20261128-7",
+  "./js/render.js": "./js/render.js?v=20261128-7",
+  "./js/interact.js": "./js/interact.js?v=20261128-7",
+  "./js/trylogo.js": "./js/trylogo.js?v=20261128-7",
+  "./js/finder.js": "./js/finder.js?v=20261128-7",
+  "./js/tour.js": "./js/tour.js?v=20261128-7"
+} }
 </script>
 </head>
 <body>
@@ -94,9 +108,36 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.4 9.4l-4.6 1.8L12 15.8l-1.8-4.6L5.6 9.4l4.6-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
       <span data-t="finder">اقترح لي جناح</span>
     </button>
+    <button type="button" class="dock__tour" data-action="tour" aria-pressed="false" data-t-label="tour" aria-label="جولة في المعرض">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      <span data-t="tour">جولة في المعرض</span>
+    </button>
     <span class="dock__hint" data-hint></span>
     <div class="views" data-views role="menu" hidden></div>
   </div>
+
+  <section class="tour" data-tour hidden aria-labelledby="tourName">
+    <div class="tour__top">
+      <span class="tour__kicker" data-t="tour">جولة في المعرض</span>
+      <div class="tour__dots" data-tour-dots></div>
+    </div>
+    <div aria-live="polite">
+      <h2 id="tourName" class="tour__name" data-tour-name></h2>
+      <p class="tour__stat"><b data-tour-num dir="ltr"></b><span data-tour-line></span>
+        <small class="tour__key" data-tour-key><span><i class="k k--available"></i><span data-t="available">متاح</span></span><span><i class="k k--booked"></i><span data-t="booked">محجوز</span></span><span data-tour-held><i class="k k--held"></i><span data-t="held">مخصص</span></span></small></p>
+    </div>
+    <div class="tour__bar" aria-hidden="true"><i data-tour-bar></i></div>
+    <div class="tour__ctl" data-tour-ctl>
+      <button type="button" class="tour__btn tour__flip" data-action="tour-prev" data-t-label="tourPrev" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="tour__btn tour__play" data-action="tour-pause" data-state="pause" aria-label="إيقاف مؤقت"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <button type="button" class="tour__btn tour__flip" data-action="tour-next" data-t-label="tourNext" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="tour__last" data-tour-last hidden>
+        <button type="button" class="tour__pill tour__pill--gold" data-action="tour-find"><span data-t="finder">اقترح لي جناح</span></button>
+        <button type="button" class="tour__pill" data-action="tour-again"><span data-t="tourAgain">أعد الجولة</span></button>
+      </div>
+      <button type="button" class="tour__pill tour__end" data-action="tour-end"><span data-t="tourEnd">إنهاء الجولة</span></button>
+    </div>
+  </section>
 
   <aside class="card finder" data-finder hidden aria-labelledby="finderTitle">
     <button type="button" class="card__close" data-action="finder-close" data-t-label="close" aria-label="إغلاق">
@@ -151,9 +192,9 @@
         <span data-t="wayIn">طريقك إلى الجناح</span>
       </div>
       <div class="route__doors" role="radiogroup" data-t-label="from" aria-label="من">
-        <button type="button" role="radio" data-door="auto" aria-checked="true"><span data-t="nearest">أقرب باب</span></button>
-        <button type="button" role="radio" data-door="exhibition" aria-checked="false"><span data-t="doorExhibition">مدخل المعرض</span></button>
+        <button type="button" role="radio" data-door="exhibition" aria-checked="true"><span data-t="doorExhibition">مدخل المعرض</span></button>
         <button type="button" role="radio" data-door="conference" aria-checked="false"><span data-t="doorConference">بوابة المؤتمر</span></button>
+        <button type="button" role="radio" data-door="auto" aria-checked="false"><span data-t="nearest">أقرب باب</span></button>
       </div>
       <p class="route__line" data-route-line></p>
     </div>
@@ -179,6 +220,6 @@
     </div>
   </aside>
 </div>
-<script type="module" src="js/main.js?v=20261128-6"></script>
+<script type="module" src="js/main.js?v=20261128-7"></script>
 </body>
 </html>

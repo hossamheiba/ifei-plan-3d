@@ -103,15 +103,17 @@ export class CameraRig {
     const s = new THREE.Spherical().setFromVector3(this.pcam.position.clone().sub(this.arch.target));
     return { target: this.arch.target.clone(), r: s.radius, phi: s.phi, theta: s.theta };
   }
-  flyP(to, ms, { then = null } = {}) {
+  /* `curve` replaces the usual ease (a slow drift wants a softer one); `arc` lifts the camera on the way, by that share
+     of its distance at the midpoint (a long way over the hall rises and comes down again). */
+  flyP(to, ms, { then = null, curve = null, arc = 0 } = {}) {
     const from = this.archState();
     to = { ...from, ...to };
     to.theta = from.theta + wrap(to.theta - from.theta);
     this.flight = {
-      t0: performance.now(), ms: this.reduce ? 1 : ms, then,
+      t0: performance.now(), ms: this.reduce ? 1 : ms, then, curve,
       step: (e) => {
         const target = from.target.clone().lerp(to.target, e);
-        const r = from.r * Math.pow(to.r / from.r, e);
+        const r = from.r * Math.pow(to.r / from.r, e) * (1 + arc * Math.sin(Math.PI * e));
         this.arch.target.copy(target);
         this.pcam.position.copy(target).addScaledVector(dirOf(lerp(from.phi, to.phi, e), lerp(from.theta, to.theta, e)), r);
         this.pcam.lookAt(target);
@@ -163,7 +165,7 @@ export class CameraRig {
     if (this.flight) {
       const f = this.flight;
       const k = Math.min(1, (time - f.t0) / f.ms);
-      f.step(ease(k));
+      f.step((f.curve || ease)(k));
       if (k >= 1) { this.flight = null; f.then?.(); }
       busy = true;
     }

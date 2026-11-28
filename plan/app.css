@@ -308,6 +308,65 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .finder__reset { margin-block-start: 10px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) { .dock__find span { display: none; } .dock__find { padding-inline: 10px; } }
 
+/* «جولة في المعرض» */
+.dock__tour { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 11px 14px; border: 1px solid rgb(227 207 164 / 55%) !important; border-radius: var(--pill); color: var(--champagne); font-weight: 800; font-size: 13px; white-space: nowrap; }
+.dock__tour svg { inline-size: 14px; block-size: 14px; fill: currentColor; stroke: none; }
+.app.is-touring .panel, .app.is-touring .dock, .app.is-touring .card, .app.is-touring .finder { display: none !important; }
+.tour {
+  position: absolute; z-index: 26; inset-block-end: calc(var(--edge) + 4px); inset-inline-start: 50%; transform: translateX(-50%);
+  inline-size: min(540px, calc(100% - var(--edge) * 2)); padding: 14px 18px 12px;
+  border-radius: var(--r); background: rgb(7 45 50 / 86%); border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: var(--shadow); color: #fff;
+}
+[dir='rtl'] .tour { transform: translateX(50%); }
+.tour__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour__kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--champagne); }
+.tour__dots { display: flex; flex-wrap: wrap; gap: 7px; }
+.tour__dots button { inline-size: 10px; block-size: 10px; padding: 0; border: 0; border-radius: 50%; background: var(--z); opacity: 0.35; cursor: pointer; transition: opacity 0.3s, transform 0.3s; }
+.tour__dots button:hover { opacity: 0.75; }
+.tour__dots button[aria-current='true'] { opacity: 1; transform: scale(1.4); }
+.tour__name { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; font-size: 28px; font-weight: 900; line-height: 1.3; }
+.tour__name::before { content: ''; flex: none; inline-size: 12px; block-size: 12px; border-radius: 4px; background: var(--z); }
+.tour__stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin: 2px 0 0; }
+.tour__stat b { font-size: 38px; font-weight: 900; line-height: 1.1; color: var(--em-50); font-variant-numeric: tabular-nums; }
+.tour__stat > span { font-size: 15px; font-weight: 700; color: rgb(255 255 255 / 82%); }
+.tour__key { display: flex; gap: 10px; margin-inline-start: auto; align-self: center; font-size: 12px; font-weight: 700; color: rgb(255 255 255 / 70%); white-space: nowrap; }
+.tour__key > span { display: inline-flex; align-items: center; gap: 5px; }
+.tour__key .k { inline-size: 11px; block-size: 11px; border-radius: 3px; }
+.tour__bar { block-size: 3px; margin-block: 10px 10px; border-radius: 3px; background: rgb(255 255 255 / 12%); overflow: hidden; }
+.tour__bar i { display: block; block-size: 100%; background: var(--z); transform: scaleX(0); transform-origin: left; }
+[dir='rtl'] .tour__bar i { transform-origin: right; }
+.tour__ctl { display: flex; align-items: center; gap: 6px; }
+.tour__btn { display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; border: 1px solid rgb(255 255 255 / 16%); border-radius: 50%; background: transparent; cursor: pointer; transition: background 0.2s; }
+.tour__btn:hover { background: rgb(255 255 255 / 10%); }
+.tour__btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
+.tour__btn svg { inline-size: 18px; block-size: 18px; }
+[dir='rtl'] .tour__flip svg { transform: scaleX(-1); }
+.tour__play { inline-size: 44px; block-size: 44px; background: var(--champagne); border-color: transparent; color: var(--deep); }
+.tour__play:hover { background: #fff; }
+.tour__play .i-play { fill: currentColor; stroke: none; }
+.tour__play[data-state='pause'] .i-play, .tour__play[data-state='play'] .i-pause { display: none; }
+.tour__last { display: flex; gap: 6px; }
+.tour__pill { min-block-size: 38px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 22%); border-radius: var(--pill); background: transparent; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.tour__pill:hover { background: rgb(255 255 255 / 10%); }
+.tour__pill--gold { background: var(--champagne); border-color: transparent; color: var(--deep); }
+.tour__pill--gold:hover { background: #fff; }
+.tour__end { margin-inline-start: auto; color: rgb(255 255 255 / 78%); }
+.tour.is-paused .tour__bar i { opacity: 0.5; }
+.tour.is-new .tour__name { animation: tour-in 0.7s var(--ease) both; }
+.tour.is-new .tour__stat { animation: tour-in 0.7s 0.12s var(--ease) both; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .tour.is-new .tour__name, .tour.is-new .tour__stat { animation: none; } }
+@media (max-width: 760px) {
+  .dock__tour span { display: none; }
+  .dock__tour { padding-inline: 10px; }
+  .tour, [dir='rtl'] .tour { inset: auto 0 0 0; transform: none; inline-size: auto; border-radius: 22px 22px 0 0; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .tour__name { font-size: 22px; }
+  .tour__stat b { font-size: 30px; }
+  .tour__stat > span { font-size: 14px; }
+  .tour__last .tour__pill, .tour__end { padding-inline: 11px; font-size: 12.5px; }
+}
+
 /* «جرّب شعارك على الجناح» */
 .trylogo { margin-block-start: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: #fff; border: 1px dashed #cdb98b; }
 .trylogo__try, .trylogo__shot { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 40px; border: 0; border-radius: 10px; background: var(--deep); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
@@ -348,6 +407,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   .card__title { font-size: 23px; }
 }
 /* A very large screen at one pixel a dot (a 4K wall): the interface grows with it. */
-@media (min-width: 2400px) { .bar, .panel, .card, .dock, .tip, .search__results { zoom: 1.45; } }
-@media (min-width: 3200px) { .bar, .panel, .card, .dock, .tip, .search__results { zoom: 1.8; } }
+@media (min-width: 2400px) { .bar, .panel, .card, .dock, .tip, .search__results, .tour { zoom: 1.45; } }
+@media (min-width: 3200px) { .bar, .panel, .card, .dock, .tip, .search__results, .tour { zoom: 1.8; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

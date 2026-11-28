@@ -11,6 +11,7 @@ import { createRenderer, addLights, Pipeline, styleScene } from './render.js';
 import { createInteraction } from './interact.js';
 import { logoBoard, bandedShot, shotCamera } from './trylogo.js';
 import { createFinder } from './finder.js';
+import { createTour } from './tour.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,7 +37,7 @@ const S = {
   lang: T[params.get('lang')] ? params.get('lang') : (store.get('plan-lang') || 'ar'),
   data: null, logos: new Map(), mats: null, renderer: null, pipeline: null, rig: null, scene: new THREE.Scene(),
   world: null, concept: null, stands: null, quadMeshes: [], ctx: null,
-  selected: null, hovered: null, route: null, doorChoice: 'auto', filter: null,
+  selected: null, hovered: null, route: null, doorChoice: 'exhibition', filter: null,
   colourMode: 'zone', equipped: true, conceptOn: true, details: true,
   turned: true, awake: true,
 };
@@ -47,6 +48,7 @@ const zoneName = (cat) => (cat === 'unassigned' ? t().general : S.data.categorie
 const wake = () => { S.awake = true; };
 let ui = null;
 let finder = null;
+let tour = null;
 
 /* ─── Text in the atlas ─── */
 const measureCanvas = document.createElement('canvas').getContext('2d');
@@ -166,7 +168,9 @@ function details(cam) {
 const DETAIL = ['spot', 'lens', 'rope', 'stanchion', 'post', 'rail', 'stripe'];
 
 function paint() {
-  S.stands?.paint({ hovered: S.hovered, selected: S.selected?.id, filter: S.filter, match: S.match, colourMode: S.colourMode });
+  S.stands?.paint({ hovered: S.hovered, selected: S.selected?.id, filter: S.filter, match: S.tourMatch || S.match,
+    // On a zone of «جولة في المعرض» its booths show what is free (green) and what is taken: the figure, on the plan.
+    colourMode: S.tourMatch ? 'state' : S.colourMode });
   wake();
 }
 
@@ -186,6 +190,9 @@ function covers() {
   };
   take($('[data-bar]').getBoundingClientRect());
   if (!panel.classList.contains('is-closed')) take(panel.getBoundingClientRect());
+  // «جولة في المعرض»: its caption at the bottom, whatever its width.
+  const tr = $('[data-tour]');
+  if (tr && !tr.hidden) out.b = Math.max(out.b, s.bottom - tr.getBoundingClientRect().top + 10);
   // «اقترح لي جناح» stands where the card does: beside the plan, or a sheet at the bottom on a phone.
   const fnd = $('[data-finder]');
   if (fnd && !fnd.hidden) {
@@ -213,10 +220,12 @@ function select(id, { move = true } = {}) {
   const b = S.data.booths.find((x) => x.id === id);
   if (!b) return;
   if (S.logoOn && S.logoOn !== id) removeLogo();
+  if (tour?.on) tour.stop({ back: false });
   finder?.hide();
   S.selected = b;
   S.fresh = false;
-  S.route = bestRoute(b, S.doorChoice);
+  // From the door chosen (the exhibition entrance unless the visitor picks another); the nearest if no aisle reaches it.
+  S.route = bestRoute(b, S.doorChoice) || bestRoute(b, 'auto');
   drawRoute(S.world, S.route, b, STAND_H);
   fillCard(b, S.route);
   app.classList.add('has-selection');
@@ -618,6 +627,7 @@ async function main() {
   S.zoneColour = (cat) => ZONE[cat] || ZONE.unassigned;
   S.closeCard = deselect;
   finder = createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, stateOf, wake, standH: STAND_H });
+  tour = createTour({ S, t, zoneName, fmt, stateOf, paint, standH: STAND_H, finder, before: () => { if (S.selected) deselect(); finder?.close(); } });
   requestAnimationFrame(loop);
 
   // Controls.
@@ -651,6 +661,7 @@ async function main() {
     ui.buildList();
     if (S.selected) select(S.selected.id, { move: false });
     finder?.words();
+    tour?.words();
   });
   $('[data-action="share"]').addEventListener('click', async (e) => {
     const span = e.currentTarget.querySelector('span');
@@ -674,6 +685,7 @@ async function main() {
     wake();
   });
   addEventListener('keydown', (e) => {
+    if (tour?.key(e)) return;
     if (e.key === 'Escape' && S.selected) deselect();
     else if (e.key === 'Escape' && finder && !$('[data-finder]').hidden) finder.close();
     else if (e.key === 'Escape' && EMBED && !app.classList.contains('is-embed')) parent.postMessage({ type: 'plan:close-request' }, '*');
@@ -687,7 +699,7 @@ async function main() {
     S.rig.setSize(w2, h2);
     S.pipeline.resize(w2, h2);
     const want = w2 >= h2;
-    if (want !== S.turned) { S.turned = want; ui?.relayout(); buildWorld(); if (S.selected) select(S.selected.id, { move: false }); S.rig.home(); }
+    if (want !== S.turned) { S.turned = want; ui?.relayout(); buildWorld(); if (S.selected) select(S.selected.id, { move: false }); if (tour?.on) tour.replay(); else S.rig.home(); }
     // Until the visitor moves the hall, it stays framed whatever the size (a frame opening to full size, a window).
     if (S.fresh) { S.rig.aim(true); S.rig.start(); } else S.rig.aim();
     wake();
@@ -706,7 +718,7 @@ async function main() {
     app.classList.toggle('is-embed', on);
     $('[data-action="leave"]').hidden = on || !EMBED;
     S.rig.arch.enabled = !on;
-    if (on) finder?.close();
+    if (on) { tour?.stop({ back: false }); finder?.close(); }
     if (on && S.selected) deselect();
     S.fresh = true;
     requestAnimationFrame(() => { S.rig.aim(true); S.rig.start(); });
@@ -724,7 +736,7 @@ async function main() {
     $('[data-action="leave"]').addEventListener('click', () => parent.postMessage({ type: 'plan:close-request' }, '*'));
     parent.postMessage({ type: 'plan:ready' }, '*');
   }
-  window.__plan = { S, select, version: 'one-view' };
+  window.__plan = { S, select, tour, version: 'one-view' };
 }
 
 main().catch((e) => {

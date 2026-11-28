@@ -38,6 +38,10 @@ export const AISLE = 1.3;      // a way keeps this far from the stands where the
 export const TURN = 3;         // a turn costs as much as three metres
 export const WALK = 1.2;       // metres a second, an unhurried visitor
 
+/* A count's noun in Arabic after a written number: 3 to 10 take the plural, 11 to 99 the singular with tanwin, and
+   the rest (1, 2, 100, 101…) the plain singular. */
+const arN = (n, few, many, one) => { const r = n % 100; return r >= 3 && r <= 10 ? few : r >= 11 ? many : one; };
+
 export const T = {
   ar: {
     title: 'مخطط المعرض', subtitle: 'IFEi 2027 · قاعة الظهران إكسبو، الخبر',
@@ -58,6 +62,12 @@ export const T = {
     found: (n) => (n === 1 ? 'جناح واحد متاح يناسبك' : n === 2 ? 'جناحان متاحان يناسبانك' : n <= 10 ? `${n} أجنحة متاحة تناسبك` : `${n} جناحًا متاحًا يناسبك`),
     foundNone: 'لا يوجد جناح متاح بهذه الاختيارات؛ جرّب ميزانية أو مساحة أو منطقة أخرى.',
     foundMore: (n) => `و${n} غيرها مضاءة على المخطط`,
+    tour: 'جولة في المعرض', tourOpen: 'المعرض كاملًا', tourClose: 'اختر جناحك',
+    tourOpenLine: (n, z) => `${arN(n, 'أجنحة', 'جناحًا', 'جناح')} في ${z} ${arN(z, 'مناطق', 'منطقة', 'منطقة')}`,
+    tourFree: (n, of) => `${arN(n, 'أجنحة متاحة', 'جناحًا متاحًا', 'جناح متاح')} من ${of}`,
+    tourNone: 'لا جناح متاحًا فيها الآن',
+    tourCloseLine: (n, of) => `${arN(n, 'أجنحة متاحة', 'جناحًا متاحًا', 'جناح متاح')} الآن من ${of}`,
+    tourPause: 'إيقاف مؤقت', tourPlay: 'متابعة', tourPrev: 'السابق', tourNext: 'التالي', tourEnd: 'إنهاء الجولة', tourAgain: 'أعد الجولة',
     tryLogo: 'جرّب شعارك على الجناح', logoHere: 'ضع شعارك على هذا الجناح', logoShot: 'حمّل صورة الجناح', logoChange: 'غيّر الشعار',
     logoRemove: 'إزالة', logoNote: 'يبقى الشعار على جهازك، ولا يُرفع إلى أي مكان.', booth: 'جناح', area: 'المساحة', price: 'السعر قبل الضريبة', power: 'الكهرباء', wifi: 'الإنترنت',
     yes: 'متوفرة', no: 'غير متوفرة', type: 'الموقع',
@@ -98,6 +108,12 @@ export const T = {
     found: (n) => (n === 1 ? 'One available booth fits' : `${n} available booths fit`),
     foundNone: 'No available booth fits these choices; try another budget, size or zone.',
     foundMore: (n) => `and ${n} more, lit on the plan`,
+    tour: 'Tour the exhibition', tourOpen: 'The whole exhibition', tourClose: 'Choose your booth',
+    tourOpenLine: (n, z) => `${n === 1 ? 'booth' : 'booths'} in ${z} ${z === 1 ? 'zone' : 'zones'}`,
+    tourFree: (n, of) => `${n === 1 ? 'booth' : 'booths'} available, of ${of}`,
+    tourNone: 'No booth available here now',
+    tourCloseLine: (n, of) => `${n === 1 ? 'booth' : 'booths'} available now, of ${of}`,
+    tourPause: 'Pause', tourPlay: 'Continue', tourPrev: 'Previous', tourNext: 'Next', tourEnd: 'End the tour', tourAgain: 'Tour again',
     tryLogo: 'Try your logo on this booth', logoHere: 'Put your logo on this booth', logoShot: 'Download the picture', logoChange: 'Change logo',
     logoRemove: 'Remove', logoNote: 'Your logo stays on your device; it is not uploaded anywhere.', booth: 'Booth', area: 'Area', price: 'Price before VAT', power: 'Electricity', wifi: 'Internet',
     yes: 'Included', no: 'Not included', type: 'Position',
