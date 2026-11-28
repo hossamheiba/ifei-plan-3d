@@ -280,6 +280,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 /* Inside a page (?embed), before it is opened: only the hall, still. The page lays its own button over it. */
 .app.is-embed .bar, .app.is-embed .panel, .app.is-embed .dock, .app.is-embed .card, .app.is-embed .tip { display: none !important; }
 .app.is-embed .scene { pointer-events: none; }
+/* Moved like a map: a hand that grabs the floor. */
+.scene { cursor: grab; }
+.scene:active { cursor: grabbing; }
 .icon--back { background: var(--champagne); color: var(--deep); border-color: transparent; }
 .icon--back svg { stroke: var(--deep); }
 

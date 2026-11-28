@@ -1,8 +1,9 @@
 /* One view of the hall (the owner, 2026-11-28: «نخليه معماري بس»): a perspective camera that opens high over the
    hall, square to it, filling the space the panels leave (the framing the owner chose for the map: 63° above the
    floor; the long side across a wide screen, along a tall one), and from there orbits, pans and zooms.
-   With a mouse: drag to turn, right button to move, wheel to zoom. On a touch screen: one finger moves the hall (it
-   opens like a map, and a map is moved, not spun), two fingers zoom and turn. */
+   With a mouse it handles like a map (the owner, 2026-11-28): press anywhere and drag, and the hall moves with the
+   mouse; the right button turns it, the wheel zooms toward the pointer. On a touch screen: one finger moves the hall,
+   two fingers zoom and turn. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -28,7 +29,7 @@ export class CameraRig {
 
     const arch = new OrbitControls(this.pcam, canvas);
     Object.assign(arch, { enableDamping: true, dampingFactor: 0.085, minDistance: 3, maxDistance: 340, maxPolarAngle: 1.4, zoomToCursor: true, screenSpacePanning: false });
-    arch.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    arch.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
     arch.touches = touch ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE } : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     arch.addEventListener('start', () => { this.flight = null; });
     arch.addEventListener('change', () => hooks.wake());
