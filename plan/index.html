@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08393E">
+<title>مخطط المعرض · IFEi 2027</title>
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/plan.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div class="app" data-app>
+  <main class="stage" data-stage>
+    <canvas class="scene" data-scene role="img" data-t-label="title" aria-label="مخطط المعرض"></canvas>
+    <div class="tip" data-tip hidden></div>
+    <div class="loading" data-loading><span class="loading__mark">IFEi</span><span class="loading__bar"><i></i></span></div>
+  </main>
+
+  <header class="bar" data-bar>
+    <div class="brand">
+      <img class="brand__logo" src="img/ifei-mark-white.svg" alt="IFEi 2027" width="96" height="42">
+      <i class="brand__sep" aria-hidden="true"></i>
+      <div class="brand__text"><strong data-t="title">مخطط المعرض</strong><small data-t="subtitle">IFEi 2027</small></div>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" data-t-placeholder="searchHint" placeholder="ابحث برقم الجناح أو اسم الجهة" aria-controls="results" aria-expanded="false">
+      <ul id="results" class="search__results" role="listbox" hidden></ul>
+    </div>
+    <div class="acts">
+      <button type="button" class="icon icon--back" data-action="leave" hidden data-t-label="backToPage" aria-label="رجوع للصفحة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button type="button" class="icon" data-action="fullscreen" data-t-label="fullscreen" aria-label="ملء الشاشة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button type="button" class="icon icon--text" data-action="lang"><span data-t="otherLang">EN</span></button>
+    </div>
+  </header>
+
+  <aside class="panel" data-panel>
+    <button type="button" class="panel__toggle" data-action="panel" aria-expanded="true" data-t-label="panel" aria-label="لوحة المخطط">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </button>
+    <div class="panel__body">
+      <section class="tally" aria-live="polite">
+        <div><b data-stat="total">0</b><span data-t="booths">جناح</span></div>
+        <div class="is-available"><b data-stat="available">0</b><span data-t="available">متاح</span></div>
+        <div class="is-booked"><b data-stat="booked">0</b><span data-t="booked">محجوز</span></div>
+        <div class="is-held"><b data-stat="held">0</b><span data-t="held">مخصص</span></div>
+      </section>
+      <section>
+        <h2 data-t="zones">المناطق</h2>
+        <ul class="zones" data-zones></ul>
+      </section>
+      <section class="view">
+        <h2 data-t="view">العرض</h2>
+        <div class="row"><span data-t="colourBy">التلوين</span>
+          <div class="seg" data-seg="colour"><button type="button" data-v="zone" data-t="byZone">المناطق</button><button type="button" data-v="state" data-t="byState">الحالة</button></div></div>
+        <div class="row"><span data-t="standsAs">الأجنحة</span>
+          <div class="seg" data-seg="stands"><button type="button" data-v="equipped" data-t="equipped">مجهّزة</button><button type="button" data-v="space" data-t="spaceOnly">مساحة فقط</button></div></div>
+        <div class="row"><span><span data-t="concept">عناصر تصورية</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="true" data-action="concept" data-t-label="concept"><i></i></button></div>
+        <p class="note" data-t="conceptNote"></p>
+      </section>
+      <details class="list">
+        <summary data-t="boothList">قائمة الأجنحة</summary>
+        <ul data-booth-list></ul>
+      </details>
+      <section class="key">
+        <span><i class="k k--available"></i><span data-t="available">متاح</span></span>
+        <span><i class="k k--booked"></i><span data-t="booked">محجوز</span></span>
+        <span><i class="k k--held"></i><span data-t="held">مخصص</span></span>
+      </section>
+      <p class="foot" data-foot></p>
+    </div>
+  </aside>
+
+  <div class="dock" role="toolbar">
+    <button type="button" data-action="zoom-out" data-t-label="zoomOut" aria-label="تبعيد"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button type="button" data-action="zoom-in" data-t-label="zoomIn" aria-label="تقريب"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    <i class="dock__sep"></i>
+    <button type="button" data-action="turn-left" data-t-label="turnLeft" aria-label="لفّ يسارًا"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+    <button type="button" data-action="turn-right" data-t-label="turnRight" aria-label="لفّ يمينًا"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg></button>
+    <i class="dock__sep"></i>
+    <button type="button" data-action="fit" data-t-label="fit" aria-label="القاعة كاملة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" data-action="views" data-t-label="views" aria-label="مناظر جاهزة" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <span class="dock__hint" data-hint></span>
+    <div class="views" data-views role="menu" hidden></div>
+  </div>
+
+  <aside class="card" data-card hidden aria-live="polite" aria-labelledby="cardTitle">
+    <button type="button" class="card__close" data-action="close" data-t-label="close" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="card__head">
+      <span class="card__zone" data-card-zone></span>
+      <div class="card__row">
+        <h2 id="cardTitle" class="card__title"><span data-t="booth">جناح</span> <bdi data-card-id dir="ltr"></bdi></h2>
+        <div class="card__tags"><span class="badge" data-card-badge></span><span class="badge badge--note" data-card-note hidden></span></div>
+      </div>
+    </div>
+    <div class="card__org" data-card-org hidden><img data-card-logo alt=""><span data-card-org-name></span></div>
+    <dl class="card__facts">
+      <div><dt data-t="area">المساحة</dt><dd data-card-area></dd></div>
+      <div><dt data-t="type">الموقع</dt><dd data-card-type></dd></div>
+      <div data-card-price-row><dt data-t="price">السعر قبل الضريبة</dt><dd data-card-price></dd></div>
+      <div><dt data-t="power">الكهرباء</dt><dd data-card-power></dd></div>
+      <div><dt data-t="wifi">الإنترنت</dt><dd data-card-wifi></dd></div>
+    </dl>
+    <div class="route">
+      <div class="route__head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M19 5h-8M19 5v8"/></svg>
+        <span data-t="wayIn">طريقك إلى الجناح</span>
+      </div>
+      <div class="route__doors" role="radiogroup" data-t-label="from" aria-label="من">
+        <button type="button" role="radio" data-door="auto" aria-checked="true"><span data-t="nearest">أقرب باب</span></button>
+        <button type="button" role="radio" data-door="exhibition" aria-checked="false"><span data-t="doorExhibition">مدخل المعرض</span></button>
+        <button type="button" role="radio" data-door="conference" aria-checked="false"><span data-t="doorConference">بوابة المؤتمر</span></button>
+      </div>
+      <p class="route__line" data-route-line></p>
+    </div>
+    <div class="card__actions">
+      <a class="btn btn--primary" data-card-book target="_blank" rel="noopener"><span data-t="book">احجز هذا الجناح</span></a>
+      <button type="button" class="btn btn--ghost" data-action="share"><span data-t="share">نسخ رابط الجناح</span></button>
+    </div>
+  </aside>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
