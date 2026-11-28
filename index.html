@@ -10,7 +10,7 @@
 <link rel="icon" href="d2/assets/brand/ifei-lockup.svg" type="image/svg+xml">
 <link rel="preload" href="d2/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="d2/css/style.css">
-<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="page.css?v=20261128-4">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="is-loading">
@@ -210,6 +210,8 @@
 <p class="tag-d2" aria-hidden="true">معاينة · مخطط الأجنحة</p>
 
 <script src="d2/js/skyline.js"></script>
-<script type="module" src="page.js"></script>
+<!-- Whatever happens to the script below, the hero plays in after 2 s: nothing stays hidden. -->
+<script>setTimeout(function () { document.body.classList.add('is-ready'); }, 2000);</script>
+<script type="module" src="page.js?v=20261128-4"></script>
 </body>
 </html>

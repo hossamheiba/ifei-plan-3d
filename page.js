@@ -127,23 +127,29 @@ function header() {
 
 /* ─── things that come as they are reached ─── */
 function reveals() {
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('rv-on');
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { rootMargin: '0px 0px -8% 0px' });
   for (const el of $$('.rv')) io.observe(el);
 }
 
+/* Each part on its own: one that fails never keeps the others (or the page) from showing. */
+const safely = (fn) => { try { return fn(); } catch (e) { console.error(e); return null; } };
+
 async function main() {
-  header();
-  planFrame();
-  $$('.bhero__stripes line').forEach((l, i) => { l.setAttribute('pathLength', '1'); l.style.setProperty('--i', i); });
+  safely(reveals);
+  safely(header);
+  safely(planFrame);
+  safely(() => $$('.bhero__stripes line').forEach((l, i) => { l.setAttribute('pathLength', '1'); l.style.setProperty('--i', i); }));
   const data = await fetch('plan/data/plan.json').then((r) => r.json()).catch(() => null);
-  try { await document.fonts.ready; } catch { /* the page shows anyway */ }
+  try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch { /* the page shows anyway */ }
   document.body.classList.remove('is-loading');
   document.body.classList.add('is-ready');
-  sky($('#heroSky'), true);
-  sky($('#footSky'), false);
-  if (data) {
+  safely(() => sky($('#heroSky'), true));
+  safely(() => sky($('#footSky'), false));
+  if (data) safely(() => {
     const n = (s) => data.booths.filter((b) => stateOf(b) === s).length;
     $('[data-rev]').textContent = data.revision?.number ?? '';
     count($('[data-count="total"]'), data.booths.length, 1500, 900);
@@ -152,7 +158,6 @@ async function main() {
     count($('[data-count="held"]'), n('held'), 1100, 1350);
     const when = new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(data.generated));
     $('[data-when]').textContent = `حالة الأجنحة كما في الموقع: ${when}`;
-  }
-  reveals();
+  });
 }
 main();
