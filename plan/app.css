@@ -281,7 +281,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .app.is-embed .bar, .app.is-embed .panel, .app.is-embed .dock, .app.is-embed .card, .app.is-embed .tip { display: none !important; }
 .app.is-embed .scene { pointer-events: none; }
 /* «اقترح لي جناح» */
-.dock__find { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 12px 14px; border-radius: var(--pill); background: var(--champagne) !important; color: var(--deep) !important; font-weight: 800; font-size: 13px; white-space: nowrap; }
+/* `.dock button` rounds every dock button at 50%, an ellipse on a wide one: these two are capsules, so they outrank it. */
+.dock .dock__find { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 12px 14px; border-radius: var(--pill); background: var(--champagne) !important; color: var(--deep) !important; font-weight: 800; font-size: 13px; white-space: nowrap; }
 .dock__find svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .dock__find[aria-expanded='true'] { background: #fff !important; }
 .finder__title { margin: 0; padding-inline-end: 36px; font-size: 22px; font-weight: 900; color: var(--deep); }
@@ -306,10 +307,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .finder__row em { font-style: normal; font-size: 13.5px; font-weight: 900; color: var(--deep); white-space: nowrap; }
 .finder__more { padding: 4px 2px; font-size: 12px; color: var(--muted); }
 .finder__reset { margin-block-start: 10px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
-@media (max-width: 760px) { .dock__find span { display: none; } .dock__find { padding-inline: 10px; } }
+@media (max-width: 760px) { .dock__find span { display: none; } .dock .dock__find { padding-inline: 10px; } }
 
 /* «جولة في المعرض» */
-.dock__tour { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 11px 14px; border: 1px solid rgb(227 207 164 / 55%) !important; border-radius: var(--pill); color: var(--champagne); font-weight: 800; font-size: 13px; white-space: nowrap; }
+.dock .dock__tour { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 11px 14px; border: 1px solid rgb(227 207 164 / 55%) !important; border-radius: var(--pill); color: var(--champagne); font-weight: 800; font-size: 13px; white-space: nowrap; }
 .dock__tour svg { inline-size: 14px; block-size: 14px; fill: currentColor; stroke: none; }
 .app.is-touring .panel, .app.is-touring .dock, .app.is-touring .card, .app.is-touring .finder { display: none !important; }
 .tour {
@@ -359,7 +360,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 @media (prefers-reduced-motion: reduce) { .tour.is-new .tour__name, .tour.is-new .tour__stat { animation: none; } }
 @media (max-width: 760px) {
   .dock__tour span { display: none; }
-  .dock__tour { padding-inline: 10px; }
+  .dock .dock__tour { padding-inline: 10px; }
   .tour, [dir='rtl'] .tour { inset: auto 0 0 0; transform: none; inline-size: auto; border-radius: 22px 22px 0 0; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); }
   .tour__name { font-size: 22px; }
   .tour__stat b { font-size: 30px; }
