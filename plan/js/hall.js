@@ -24,16 +24,16 @@ export function buildHall(ctx) {
   floor.userData.floor = true;
   group.add(floor);
   ctx.floor = floor;
-  // Outside: the ground in the background's slate, a little lighter under the hall (a soft pool, like a studio
+  // Outside: the ground in the background's warm black, a little lighter under the hall (a soft pool, like a studio
   // backdrop), fading out to exactly the background's colour, so ground and sky meet with no line. Unlit and not
   // tone-mapped (lit, it turned grey), and dithered, so the gentle gradient shows no bands.
   const gc = document.createElement('canvas');
   gc.width = gc.height = 512;
   const gg = gc.getContext('2d');
   const grad = gg.createRadialGradient(256, 256, 0, 256, 256, 256);
-  grad.addColorStop(0, '#5A6672');
-  grad.addColorStop(0.18, '#414C57');
-  grad.addColorStop(0.42, '#2A323A');
+  grad.addColorStop(0, '#3A342C');
+  grad.addColorStop(0.18, '#2B2721');
+  grad.addColorStop(0.42, '#201D19');
   grad.addColorStop(0.7, C.night);
   grad.addColorStop(1, C.night);
   gg.fillStyle = grad;

@@ -298,8 +298,44 @@ function fillCard(b, route) {
   const book = $('[data-card-book]', card);
   book.hidden = state !== 'available';
   book.href = `https://ifei-sa.com/${S.lang}/exhibition?booth=${encodeURIComponent(b.id)}#plan`;
+  fillNear(b);
   fillLogo(b);
   card.hidden = false;
+}
+
+/* ─── «جيرانك»: booked booths with a published exhibitor within NEAR metres of this one, edge to edge (beside it, or
+   across its aisle), nearest first. Only names the site publishes; nothing is guessed. ─── */
+const NEAR = 3.5;
+function neighbours(b) {
+  const gap = (o) => Math.hypot(Math.max(0, o.x - (b.x + b.w), b.x - (o.x + o.w)), Math.max(0, o.y - (b.y + b.h), b.y - (o.y + o.h)));
+  return S.data.booths
+    .filter((o) => o !== b && o.org && stateOf(o) === 'booked' && gap(o) <= NEAR)
+    .sort((a, c) => gap(a) - gap(c))
+    .slice(0, 3);
+}
+function fillNear(b) {
+  const box = $('[data-card-near]', card);
+  if (!box) return;
+  const list = $('[data-card-near-list]', card);
+  const near = neighbours(b);
+  box.hidden = !near.length;
+  list.replaceChildren();
+  for (const o of near) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'near__item';
+    const name = (o.org[S.lang] || o.org.ar).split(/[.\n]/)[0].trim();
+    if (o.org.logo) { const img = document.createElement('img'); img.src = o.org.logo; img.alt = ''; item.appendChild(img); }
+    const span = document.createElement('span');
+    span.textContent = name;
+    const id = document.createElement('small');
+    id.dir = 'ltr';
+    id.textContent = o.id;
+    item.append(span, id);
+    item.title = `${name} · ${o.id}`;
+    item.addEventListener('click', () => select(o.id));
+    list.appendChild(item);
+  }
 }
 
 /* ─── «جرّب شعارك على الجناح» (js/trylogo.js): only on an available booth; the logo stays in the browser ─── */

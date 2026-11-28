@@ -8,22 +8,22 @@
 <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/plan.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="app.css?v=20261128-10">
+<link rel="stylesheet" href="app.css?v=20261128-11">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/",
-  "./js/config.js": "./js/config.js?v=20261128-10",
-  "./js/data.js": "./js/data.js?v=20261128-10",
-  "./js/materials.js": "./js/materials.js?v=20261128-10",
-  "./js/hall.js": "./js/hall.js?v=20261128-10",
-  "./js/stands.js": "./js/stands.js?v=20261128-10",
-  "./js/route.js": "./js/route.js?v=20261128-10",
-  "./js/cameras.js": "./js/cameras.js?v=20261128-10",
-  "./js/render.js": "./js/render.js?v=20261128-10",
-  "./js/interact.js": "./js/interact.js?v=20261128-10",
-  "./js/trylogo.js": "./js/trylogo.js?v=20261128-10",
-  "./js/finder.js": "./js/finder.js?v=20261128-10",
-  "./js/tour.js": "./js/tour.js?v=20261128-10"
+  "./js/config.js": "./js/config.js?v=20261128-11",
+  "./js/data.js": "./js/data.js?v=20261128-11",
+  "./js/materials.js": "./js/materials.js?v=20261128-11",
+  "./js/hall.js": "./js/hall.js?v=20261128-11",
+  "./js/stands.js": "./js/stands.js?v=20261128-11",
+  "./js/route.js": "./js/route.js?v=20261128-11",
+  "./js/cameras.js": "./js/cameras.js?v=20261128-11",
+  "./js/render.js": "./js/render.js?v=20261128-11",
+  "./js/interact.js": "./js/interact.js?v=20261128-11",
+  "./js/trylogo.js": "./js/trylogo.js?v=20261128-11",
+  "./js/finder.js": "./js/finder.js?v=20261128-11",
+  "./js/tour.js": "./js/tour.js?v=20261128-11"
 } }
 </script>
 </head>
@@ -193,6 +193,10 @@
       <span class="xchip" data-card-power><svg class="i-yes" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span data-t="power">الكهرباء</span></span>
       <span class="xchip" data-card-wifi><svg class="i-yes" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-no" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span data-t="wifi">الإنترنت</span></span>
     </p>
+    <div class="near" data-card-near hidden>
+      <span class="near__head" data-t="neighbours">جيرانك</span>
+      <div class="near__list" data-card-near-list></div>
+    </div>
     <div class="route">
       <div class="route__head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M19 5h-8M19 5v8"/></svg>
@@ -232,6 +236,6 @@
     </div>
   </aside>
 </div>
-<script type="module" src="js/main.js?v=20261128-10"></script>
+<script type="module" src="js/main.js?v=20261128-11"></script>
 </body>
 </html>

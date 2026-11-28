@@ -9,7 +9,9 @@ export const C = {
   sky: '#90D2F4', lilac: '#D2C3E0',
   // The page's background around the hall: a calm slate blue-grey. The beige hall stands out on it (warm on cool), it
   // sits well with the teal panels and the gold, and it is neither green nor black (the owner turned both down).
-  night: '#232A31',
+  // The background round the hall (sky, fog, the ground's edge): a warm black, black with the faintest beige in it
+  // (the owner, 2026-11-28: «أسود على بيج خفيف جدًا»; not beige, not slate).
+  night: '#1B1916',
 };
 
 /* Zone carpets: design 2's colours, a little quieter on a floor than on a screen. Bahrain keeps its flag's red. */
@@ -72,7 +74,7 @@ export const T = {
     logoRemove: 'إزالة', logoNote: 'يبقى الشعار على جهازك، ولا يُرفع إلى أي مكان.', booth: 'جناح', area: 'المساحة', price: 'السعر قبل الضريبة', power: 'الكهرباء', wifi: 'الإنترنت',
     yes: 'متوفرة', no: 'غير متوفرة', type: 'الموقع',
     types: { inline: 'جناح صف', corner: 'جناح زاوية', peninsula: 'شبه جزيرة', island: 'جزيرة' },
-    openSides: (n) => (n === 1 ? 'مفتوح من جهة واحدة' : n === 2 ? 'مفتوح من جهتين' : `مفتوح من ${n} جهات`), priceShort: 'قبل الضريبة',
+    openSides: (n) => (n === 1 ? 'مفتوح من جهة واحدة' : n === 2 ? 'مفتوح من جهتين' : `مفتوح من ${n} جهات`), priceShort: 'قبل الضريبة', neighbours: 'جيرانك',
     wayIn: 'طريقك إلى الجناح', from: 'من', nearest: 'أقرب باب',
     doorExhibition: 'مدخل المعرض', doorConference: 'بوابة المؤتمر',
     book: 'احجز هذا الجناح', share: 'نسخ رابط الجناح', copied: 'تم نسخ الرابط',
@@ -81,7 +83,7 @@ export const T = {
     boothList: 'قائمة الأجنحة',
     notOffered: 'غير معروض للحجز',
     heldFor: { sponsor: 'مخصص للرعاة', organiser: 'مخصص للجهة المنظِّمة', conference: 'مخصص لراعي المؤتمر' },
-    walk: (m, door, time) => `<b>${m}</b> متر من ${door}<br>${time}`,
+    walk: (m, door, time) => `<b>${m}</b> م من ${door} · ${time}`,
     time: (sec) => (sec < 60 ? 'أقل من دقيقة مشيًا' : (() => {
       const n = Math.round(sec / 60);
       return n === 1 ? 'حوالي دقيقة مشيًا' : n === 2 ? 'حوالي دقيقتين مشيًا' : `حوالي ${n} دقائق مشيًا`;
@@ -119,7 +121,7 @@ export const T = {
     logoRemove: 'Remove', logoNote: 'Your logo stays on your device; it is not uploaded anywhere.', booth: 'Booth', area: 'Area', price: 'Price before VAT', power: 'Electricity', wifi: 'Internet',
     yes: 'Included', no: 'Not included', type: 'Position',
     types: { inline: 'Inline', corner: 'Corner', peninsula: 'Peninsula', island: 'Island' },
-    openSides: (n) => (n === 1 ? 'open on one side' : `open on ${n} sides`), priceShort: 'before VAT',
+    openSides: (n) => (n === 1 ? 'open on one side' : `open on ${n} sides`), priceShort: 'before VAT', neighbours: 'Your neighbours',
     wayIn: 'Your way to the booth', from: 'From', nearest: 'Nearest door',
     doorExhibition: 'Exhibition entrance', doorConference: 'Conference gate',
     book: 'Book this booth', share: 'Copy the booth’s link', copied: 'Link copied',
@@ -128,7 +130,7 @@ export const T = {
     boothList: 'All booths',
     notOffered: 'Not offered',
     heldFor: { sponsor: 'Reserved for sponsors', organiser: 'Reserved for the organiser', conference: 'Reserved for the conference sponsor' },
-    walk: (m, door, time) => `<b>${m}</b> m from the ${door.toLowerCase()}<br>${time}`,
+    walk: (m, door, time) => `<b>${m}</b> m from the ${door.toLowerCase()} · ${time}`,
     time: (sec) => (sec < 60 ? 'Under a minute on foot' : `About ${Math.round(sec / 60)} min on foot`),
     noRoute: 'No open aisle reaches this booth on the plan.',
     none: 'No results', noWebGL: 'This device cannot show the 3D plan.',

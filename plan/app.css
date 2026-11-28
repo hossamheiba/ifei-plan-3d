@@ -41,7 +41,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: #232A31; color: #fff; font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+body { background: #1B1916; color: #fff; font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -234,17 +234,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .card__facts dd { margin: 1px 0 0; font-size: 13px; font-weight: 800; color: var(--deep); line-height: 1.35; }
 
 /* «طريقك إلى الجناح» on the identity's green, in white. */
-.route { margin-block-start: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--em); color: #fff; }
-.route__head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
-.route__head svg { inline-size: 18px; block-size: 18px; stroke-width: 2.4; }
+/* The way to the booth: quiet beside the price and «احجز»; the green is kept for the way drawn on the plan. */
+.route { margin-block-start: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: #fff; border: 1px solid #e6dfd0; color: var(--deep); }
+.route__head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13.5px; }
+.route__head svg { inline-size: 17px; block-size: 17px; stroke: var(--em); stroke-width: 2.4; }
 /* The three doors side by side, one row of equal parts. */
-.route__doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-block: 8px; }
-.route__doors button { min-block-size: 30px; padding: 2px 4px; border: 1px solid rgb(255 255 255 / 60%); border-radius: var(--pill); background: transparent; color: #fff; cursor: pointer; font-size: 12px; font-weight: 800; white-space: nowrap; }
-.route__doors button:hover { background: rgb(255 255 255 / 14%); }
-.route__doors button[aria-checked='true'] { background: #fff; color: var(--deep); border-color: #fff; }
-.route__line { margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.45; }
-.route__line b { font-size: 20px; font-weight: 900; }
+.route__doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-block: 8px; padding: 3px; border-radius: var(--pill); background: var(--ivory-2); }
+.route__doors button { min-block-size: 28px; padding: 2px 4px; border: 0; border-radius: var(--pill); background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 800; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.route__doors button:hover { color: var(--deep); }
+.route__doors button[aria-checked='true'] { background: var(--deep); color: #fff; }
+.route__line { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.route__line b { font-size: 16px; font-weight: 900; color: var(--deep); }
 /* The decision at the card's foot: the price beside «احجز», kept in view when the card scrolls (a phone's sheet). */
+/* «جيرانك»: the exhibitors beside this booth or across its aisle. */
+.near { margin-block-start: 10px; }
+.near__head { display: block; margin-block-end: 5px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.near__list { display: grid; gap: 5px; }
+.near__item { display: flex; align-items: center; gap: 10px; inline-size: 100%; min-block-size: 40px; padding: 5px 10px; border: 1px solid #e6dfd0; border-radius: 10px; background: #fff; color: var(--deep); text-align: start; cursor: pointer; transition: border-color 0.2s; }
+.near__item:hover { border-color: #c4b386; }
+.near__item img { flex: none; inline-size: 34px; block-size: 26px; object-fit: contain; }
+.near__item span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 800; }
+.near__item small { flex: none; font-size: 11.5px; font-weight: 900; color: var(--muted); }
 .card__actions { position: sticky; z-index: 2; inset-block-end: -12px; display: flex; align-items: center; gap: 8px; margin: 10px -14px -12px; padding: 10px 14px 12px; background: var(--ivory); border-block-start: 1px solid #ebe3d3; }
 .card__price { flex: none; display: flex; flex-direction: column; line-height: 1.2; }
 .card__price span { font-size: 11px; font-weight: 700; color: var(--muted); }
