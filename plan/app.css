@@ -280,6 +280,34 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 /* Inside a page (?embed), before it is opened: only the hall, still. The page lays its own button over it. */
 .app.is-embed .bar, .app.is-embed .panel, .app.is-embed .dock, .app.is-embed .card, .app.is-embed .tip { display: none !important; }
 .app.is-embed .scene { pointer-events: none; }
+/* «اقترح لي جناح» */
+.dock__find { display: inline-flex !important; align-items: center; gap: 7px; inline-size: auto !important; padding-inline: 12px 14px; border-radius: var(--pill); background: var(--champagne) !important; color: var(--deep) !important; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.dock__find svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.dock__find[aria-expanded='true'] { background: #fff !important; }
+.finder__title { margin: 0; padding-inline-end: 36px; font-size: 22px; font-weight: 900; color: var(--deep); }
+.finder__lead { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+.finder__field { margin-block-start: 10px; }
+.finder__label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-block-end: 6px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.finder__label b { font-size: 14px; color: var(--deep); }
+.finder input[type='range'] { inline-size: 100%; accent-color: var(--deep); }
+.finder__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.finder__chip { min-block-size: 32px; padding: 0 12px; border: 1px solid #d9d0bf; border-radius: var(--pill); background: #fff; color: var(--deep); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.finder__chip[aria-pressed='true'] { background: var(--deep); border-color: var(--deep); color: #fff; }
+.finder__select { inline-size: 100%; min-block-size: 38px; padding: 0 10px; border: 1px solid #d9d0bf; border-radius: 10px; background: #fff; color: var(--deep); font: inherit; font-size: 13.5px; font-weight: 700; }
+.finder__sort { display: flex; align-items: center; gap: 6px; margin-block-start: 12px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.finder__sort button { min-block-size: 32px; padding: 0 12px; border: 1px solid #d9d0bf; border-radius: var(--pill); background: #fff; color: var(--deep); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.finder__sort button[aria-checked='true'] { background: var(--em); border-color: var(--em); color: #fff; }
+.finder__count { margin: 12px 0 6px; font-size: 14px; font-weight: 900; color: var(--deep); }
+.finder__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.finder__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; inline-size: 100%; padding: 8px 10px; border: 0; border-inline-start: 4px solid var(--z); border-radius: 10px; background: var(--ivory-2); text-align: start; cursor: pointer; }
+.finder__row:hover { background: #e7dfcd; }
+.finder__row b { font-size: 15px; font-weight: 900; color: var(--deep); }
+.finder__row span { font-size: 12px; color: var(--muted); min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finder__row em { font-style: normal; font-size: 13.5px; font-weight: 900; color: var(--deep); white-space: nowrap; }
+.finder__more { padding: 4px 2px; font-size: 12px; color: var(--muted); }
+.finder__reset { margin-block-start: 10px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+@media (max-width: 760px) { .dock__find span { display: none; } .dock__find { padding-inline: 10px; } }
+
 /* «جرّب شعارك على الجناح» */
 .trylogo { margin-block-start: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: #fff; border: 1px dashed #cdb98b; }
 .trylogo__try, .trylogo__shot { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 40px; border: 0; border-radius: 10px; background: var(--deep); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }

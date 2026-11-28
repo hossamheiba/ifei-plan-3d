@@ -10,6 +10,7 @@ import { CameraRig } from './cameras.js';
 import { createRenderer, addLights, Pipeline, styleScene } from './render.js';
 import { createInteraction } from './interact.js';
 import { logoBoard, bandedShot, shotCamera } from './trylogo.js';
+import { createFinder } from './finder.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -45,6 +46,7 @@ const fmt = (n, d = 0) => new Intl.NumberFormat('en-US', { maximumFractionDigits
 const zoneName = (cat) => (cat === 'unassigned' ? t().general : S.data.categories[cat]?.[S.lang] || cat);
 const wake = () => { S.awake = true; };
 let ui = null;
+let finder = null;
 
 /* ─── Text in the atlas ─── */
 const measureCanvas = document.createElement('canvas').getContext('2d');
@@ -164,7 +166,7 @@ function details(cam) {
 const DETAIL = ['spot', 'lens', 'rope', 'stanchion', 'post', 'rail', 'stripe'];
 
 function paint() {
-  S.stands?.paint({ hovered: S.hovered, selected: S.selected?.id, filter: S.filter, colourMode: S.colourMode });
+  S.stands?.paint({ hovered: S.hovered, selected: S.selected?.id, filter: S.filter, match: S.match, colourMode: S.colourMode });
   wake();
 }
 
@@ -184,6 +186,12 @@ function covers() {
   };
   take($('[data-bar]').getBoundingClientRect());
   if (!panel.classList.contains('is-closed')) take(panel.getBoundingClientRect());
+  // «اقترح لي جناح» stands where the card does: beside the plan, or a sheet at the bottom on a phone.
+  const fnd = $('[data-finder]');
+  if (fnd && !fnd.hidden) {
+    if (fnd.offsetWidth >= innerWidth * 0.8) out.b = Math.max(out.b, fnd.offsetHeight + 8);
+    else take(fnd.getBoundingClientRect());
+  }
   if (!card.hidden) {
     // On a phone the card is a sheet at the bottom, however tall it grows (taller than half the screen, the general
     // rule took it for a cover at the top, and the free part of the screen came out negative).
@@ -205,6 +213,7 @@ function select(id, { move = true } = {}) {
   const b = S.data.booths.find((x) => x.id === id);
   if (!b) return;
   if (S.logoOn && S.logoOn !== id) removeLogo();
+  finder?.hide();
   S.selected = b;
   S.fresh = false;
   S.route = bestRoute(b, S.doorChoice);
@@ -235,6 +244,8 @@ function deselect() {
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   updateDock();
   ui?.markList();
+  // A booth opened from «اقترح لي جناح»: closing its card comes back to the list.
+  finder?.back();
 }
 function fillCard(b, route) {
   const w = t();
@@ -604,6 +615,9 @@ async function main() {
   setupPointer();
   ui = createInteraction({ S, select, t, zoneName, wake, fmt });
   ui.buildList();
+  S.zoneColour = (cat) => ZONE[cat] || ZONE.unassigned;
+  S.closeCard = deselect;
+  finder = createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, stateOf, wake, standH: STAND_H });
   requestAnimationFrame(loop);
 
   // Controls.
@@ -636,6 +650,7 @@ async function main() {
     buildWorld();
     ui.buildList();
     if (S.selected) select(S.selected.id, { move: false });
+    finder?.words();
   });
   $('[data-action="share"]').addEventListener('click', async (e) => {
     const span = e.currentTarget.querySelector('span');
@@ -660,6 +675,7 @@ async function main() {
   });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && S.selected) deselect();
+    else if (e.key === 'Escape' && finder && !$('[data-finder]').hidden) finder.close();
     else if (e.key === 'Escape' && EMBED && !app.classList.contains('is-embed')) parent.postMessage({ type: 'plan:close-request' }, '*');
     // «/» goes to the search box from anywhere but a text field.
     if (e.key === '/' && !e.target.closest?.('input, textarea')) { e.preventDefault(); $('#search').focus(); }
@@ -690,6 +706,7 @@ async function main() {
     app.classList.toggle('is-embed', on);
     $('[data-action="leave"]').hidden = on || !EMBED;
     S.rig.arch.enabled = !on;
+    if (on) finder?.close();
     if (on && S.selected) deselect();
     S.fresh = true;
     requestAnimationFrame(() => { S.rig.aim(true); S.rig.start(); });

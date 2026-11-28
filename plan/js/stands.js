@@ -193,16 +193,18 @@ export function buildStands(ctx) {
 
   const floorColour = new THREE.Color('#d9d2c3');
   const white = new THREE.Color('#ffffff');
-  /* How the booths look now: pointed at, chosen, a zone kept and the rest quietened, coloured by zone or by state.
+  /* How the booths look now: pointed at, chosen, a zone kept (or the booths «اقترح لي جناح» found: `match`) and the
+     rest quietened, coloured by zone or by state.
      Each floor's colour eases toward its new colour over about a fifth of a second (step), never jumps. */
-  function paint({ hovered, selected, filter, colourMode }, instant = false) {
+  function paint({ hovered, selected, filter, match, colourMode }, instant = false) {
+    const out = (b) => (filter && b.cat !== filter) || (match && !match.has(b.id));
     for (const e of entries) {
       const mesh = meshes[e.carpetPart];
       if (!mesh) continue;
       const c = e.carpetPart === 'held'
         ? (colourMode === 'state' ? new THREE.Color(STATE.held).lerp(white, 0.5) : white.clone())
         : (colourMode === 'state' ? new THREE.Color(STATE[e.state]) : e.zone.clone());
-      if (filter && e.b.cat !== filter) c.lerp(floorColour, 0.78);
+      if (out(e.b)) c.lerp(floorColour, 0.78);
       if (e.b.id === selected) c.lerp(white, 0.28);
       else if (e.b.id === hovered) c.lerp(white, 0.38);
       e.goal = c;
@@ -214,7 +216,7 @@ export function buildStands(ctx) {
       const col = q.geometry.attributes.color;
       for (let v = 0; v < owner.length; v++) {
         const o = owner[v];
-        const dim = o >= 0 && filter && data.booths[o].cat !== filter ? 0.32 : 1;
+        const dim = o >= 0 && out(data.booths[o]) ? 0.32 : 1;
         col.setXYZ(v, dim, dim, dim);
       }
       col.needsUpdate = true;

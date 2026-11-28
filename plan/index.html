@@ -90,9 +90,41 @@
     <i class="dock__sep"></i>
     <button type="button" data-action="fit" data-t-label="fit" aria-label="القاعة كاملة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" data-action="views" data-t-label="views" aria-label="مناظر جاهزة" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button type="button" class="dock__find" data-action="finder" aria-haspopup="dialog" aria-expanded="false" data-t-label="finder" aria-label="اقترح لي جناح">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.4 9.4l-4.6 1.8L12 15.8l-1.8-4.6L5.6 9.4l4.6-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      <span data-t="finder">اقترح لي جناح</span>
+    </button>
     <span class="dock__hint" data-hint></span>
     <div class="views" data-views role="menu" hidden></div>
   </div>
+
+  <aside class="card finder" data-finder hidden aria-labelledby="finderTitle">
+    <button type="button" class="card__close" data-action="finder-close" data-t-label="close" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="finderTitle" class="finder__title" data-t="finder">اقترح لي جناح</h2>
+    <p class="finder__lead" data-t="finderLead">اختر ما يناسبك، ونضيء لك الأجنحة المتاحة المطابقة على المخطط.</p>
+    <div class="finder__field">
+      <label class="finder__label" for="fBudget"><span data-t="budget">الميزانية قبل الضريبة</span><b data-budget-out></b></label>
+      <input id="fBudget" type="range" data-budget>
+    </div>
+    <div class="finder__field">
+      <span class="finder__label" data-t="area">المساحة</span>
+      <div class="finder__chips" data-areas></div>
+    </div>
+    <div class="finder__field">
+      <label class="finder__label" for="fZone" data-t="zone">المنطقة</label>
+      <select id="fZone" class="finder__select" data-fzone></select>
+    </div>
+    <div class="finder__sort" role="radiogroup" data-sort>
+      <span data-t="sortBy">الترتيب</span>
+      <button type="button" role="radio" data-v="price" aria-checked="true"><span data-t="sortPrice">الأقل سعرًا</span></button>
+      <button type="button" role="radio" data-v="door" aria-checked="false"><span data-t="sortDoor">الأقرب لباب</span></button>
+    </div>
+    <p class="finder__count" data-fcount aria-live="polite"></p>
+    <ol class="finder__list" data-flist></ol>
+    <button type="button" class="finder__reset" data-action="finder-reset"><span data-t="finderReset">مسح الاختيارات</span></button>
+  </aside>
 
   <aside class="card" data-card hidden aria-live="polite" aria-labelledby="cardTitle">
     <button type="button" class="card__close" data-action="close" data-t-label="close" aria-label="إغلاق">
@@ -147,6 +179,6 @@
     </div>
   </aside>
 </div>
-<script type="module" src="js/main.js?v=20261128-5"></script>
+<script type="module" src="js/main.js?v=20261128-6"></script>
 </body>
 </html>
