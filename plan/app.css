@@ -261,7 +261,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .card__price b { font-size: 19px; font-weight: 900; color: var(--deep); white-space: nowrap; }
 .btn--share { gap: 7px; }
 .btn--share svg { flex: none; inline-size: 18px; block-size: 18px; stroke: var(--deep); stroke-width: 2; }
-.btn--share .i-done, .btn--share.is-done .i-link { display: none; }
+.btn--share .i-done, .btn--share .i-share, .btn--share.is-done .i-link { display: none; }
+/* A phone shares through its own sheet: the share mark instead of the link. */
+.btn--share.is-native .i-link { display: none; }
+.btn--share.is-native .i-share { display: block; }
 .btn--share.is-done .i-done { display: block; stroke: var(--em); }
 /* Beside the price and «احجز» the link is an icon; alone (a booked booth) it keeps its words. */
 .card__actions.has-price .btn--share { flex: none; inline-size: 44px; padding: 0; }

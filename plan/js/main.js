@@ -626,6 +626,49 @@ async function loadLogos() {
   })()));
 }
 
+/* ─── Sharing a booth ───
+   The plan's own address for the booth: never the frame's ?embed one, which opened alone waits for a page. */
+function boothLink() {
+  const u = new URL(location.href);
+  u.searchParams.delete('embed');
+  u.hash = S.selected ? S.selected.id : '';
+  return u.toString();
+}
+// A phone shares through its own sheet (WhatsApp and the rest); a computer copies the link.
+const nativeShare = coarse && typeof navigator.share === 'function';
+function setupShare() {
+  const btn = $('[data-action="share"]');
+  if (!btn) return;
+  const span = btn.querySelector('span');
+  if (nativeShare) {
+    btn.classList.add('is-native');
+    span.dataset.t = 'shareNative';
+    btn.dataset.tLabel = 'shareNative';
+    // The words were set before this (applyWords ran first): set them again.
+    span.textContent = t().shareNative;
+    btn.setAttribute('aria-label', t().shareNative);
+    btn.title = t().shareNative;
+  }
+  btn.addEventListener('click', async () => {
+    const b = S.selected;
+    const url = boothLink();
+    if (nativeShare && b) {
+      const w = t();
+      try {
+        await navigator.share({ title: `${w.booth} ${b.id} · IFEi 2027`, text: `${w.booth} ${b.id} · ${zoneName(b.cat)} · ${b.area} ${w.sqm}`, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;   // the visitor closed the sheet
+      }
+    }
+    try { await navigator.clipboard.writeText(url); } catch { /* no clipboard */ }
+    span.textContent = t().copied;
+    btn.classList.add('is-done');
+    btn.title = t().copied;
+    setTimeout(() => { span.textContent = t()[span.dataset.t]; btn.classList.remove('is-done'); btn.title = t()[btn.dataset.tLabel]; }, 2000);
+  });
+}
+
 async function main() {
   try { S.renderer = createRenderer(canvas); } catch (e) { console.error(e); $('[data-loading]').textContent = t().noWebGL; return; }
   const [data] = await Promise.all([
@@ -708,15 +751,7 @@ async function main() {
     finder?.words();
     tour?.words();
   });
-  $('[data-action="share"]').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const span = btn.querySelector('span');
-    try { await navigator.clipboard.writeText(location.href); } catch { /* no clipboard */ }
-    span.textContent = t().copied;
-    btn.classList.add('is-done');
-    btn.title = t().copied;
-    setTimeout(() => { span.textContent = t().share; btn.classList.remove('is-done'); btn.title = t().share; }, 2000);
-  });
+  setupShare();
   $$('[data-door]', card).forEach((n) => n.addEventListener('click', () => { S.doorChoice = n.dataset.door; if (S.selected) select(S.selected.id); }));
   $$('[data-seg="colour"] button').forEach((b) => b.addEventListener('click', () => { S.colourMode = b.dataset.v; setSeg('colour', S.colourMode); paint(); }));
   $$('[data-seg="stands"] button').forEach((b) => b.addEventListener('click', () => {
