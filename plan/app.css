@@ -294,7 +294,33 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .finder__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .finder__chip { min-block-size: 32px; padding: 0 12px; border: 1px solid #d9d0bf; border-radius: var(--pill); background: #fff; color: var(--deep); font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .finder__chip[aria-pressed='true'] { background: var(--deep); border-color: var(--deep); color: #fff; }
-.finder__select { inline-size: 100%; min-block-size: 38px; padding: 0 10px; border: 1px solid #d9d0bf; border-radius: 10px; background: #fff; color: var(--deep); font: inherit; font-size: 13.5px; font-weight: 700; }
+/* The zone choice: the plan's own list (not the browser's select). */
+.pick { position: relative; }
+.pick__btn { display: flex; align-items: center; gap: 10px; inline-size: 100%; min-block-size: 44px; padding-block: 0; padding-inline: 12px 10px; border: 1px solid #d9d0bf; border-radius: 12px; background: #fff; color: var(--deep); font: inherit; font-size: 14px; font-weight: 800; text-align: start; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.pick__btn:hover { border-color: #c4b386; }
+.pick__btn[aria-expanded='true'] { border-color: var(--deep); box-shadow: 0 0 0 3px rgb(8 57 62 / 10%); }
+.pick__btn:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+.pick__dot { flex: none; inline-size: 11px; block-size: 11px; border-radius: 3px; background: var(--z, #c9c3b5); }
+.pick__dot--all { border-radius: 50%; }
+.pick__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__n { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+.pick__chev { flex: none; display: block; inline-size: 18px; block-size: 18px; stroke: var(--deep); stroke-width: 2; transition: transform 0.25s var(--ease); }
+.pick__btn[aria-expanded='true'] .pick__chev { transform: rotate(180deg); }
+.pick__list { position: absolute; z-index: 5; inset-inline: 0; inset-block-start: calc(100% + 6px); max-block-size: 336px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #e4dccb; border-radius: 14px; box-shadow: 0 18px 40px rgb(8 57 62 / 18%), 0 2px 6px rgb(8 57 62 / 8%); transform-origin: top; animation: pick-in 0.18s var(--ease); scrollbar-width: thin; }
+@keyframes pick-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.pick__opt { display: flex; align-items: center; gap: 10px; min-block-size: 40px; padding-inline: 10px; border-radius: 9px; color: var(--deep); font-size: 13.5px; font-weight: 700; cursor: pointer; outline: none; transition: background 0.15s; }
+.pick__opt:hover, .pick__opt:focus { background: var(--ivory-2); }
+.pick__opt[aria-selected='true'] { font-weight: 900; }
+.pick__opt.is-empty .pick__dot, .pick__opt.is-empty .pick__name { opacity: 0.45; }
+.pick__tick { flex: none; inline-size: 16px; block-size: 16px; stroke: var(--em); stroke-width: 2.4; visibility: hidden; }
+.pick__opt[aria-selected='true'] .pick__tick { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .pick__list { animation: none; } .pick__chev { transition: none; } }
+/* In a phone's bottom sheet the list opens in the sheet itself, so the sheet scrolls to all of it. */
+@media (max-width: 760px) {
+  /* A fade only: a scale on opening made the sheet scroll to the list's smaller first frame, its foot left under the edge. */
+  .pick__list { position: static; margin-block-start: 6px; max-block-size: none; scroll-margin-block-end: 12px; animation-name: pick-fade; }
+}
+@keyframes pick-fade { from { opacity: 0; } }
 .finder__sort { display: flex; align-items: center; gap: 6px; margin-block-start: 12px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
 .finder__sort button { min-block-size: 32px; padding: 0 12px; border: 1px solid #d9d0bf; border-radius: var(--pill); background: #fff; color: var(--deep); font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .finder__sort button[aria-checked='true'] { background: var(--em); border-color: var(--em); color: #fff; }

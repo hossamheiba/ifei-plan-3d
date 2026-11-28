@@ -12,7 +12,10 @@ export function createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, st
   const budget = $('[data-budget]', box);
   const budgetOut = $('[data-budget-out]', box);
   const areasBox = $('[data-areas]', box);
-  const zoneSel = $('[data-fzone]', box);
+  const pick = $('[data-fzone]', box);
+  const pickBtn = $('.pick__btn', pick);
+  const pickList = $('.pick__list', pick);
+  let zones = [];
   const count = $('[data-fcount]', box);
   const list = $('[data-flist]', box);
   const choice = { budget: Infinity, area: 0, zone: '', sort: 'price' };
@@ -44,15 +47,8 @@ export function createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, st
       chip.addEventListener('click', () => { choice.area = a; build(); run(true); });
       areasBox.appendChild(chip);
     }
-    zoneSel.replaceChildren();
-    const zones = [...new Set(av.map((b) => b.cat))].sort((a, b) => (a === 'unassigned') - (b === 'unassigned') || zoneName(a).localeCompare(zoneName(b), S.lang));
-    for (const z of ['', ...zones]) {
-      const o = document.createElement('option');
-      o.value = z;
-      o.textContent = z ? zoneName(z) : t().anyZone;
-      o.selected = choice.zone === z;
-      zoneSel.appendChild(o);
-    }
+    zones = [...new Set(av.map((b) => b.cat))].sort((a, b) => (a === 'unassigned') - (b === 'unassigned') || zoneName(a).localeCompare(zoneName(b), S.lang));
+    if (choice.zone && !zones.includes(choice.zone)) choice.zone = '';
     for (const b of box.querySelectorAll('[data-sort] button')) b.setAttribute('aria-checked', String(b.dataset.v === choice.sort));
     showBudget();
   }
@@ -61,12 +57,57 @@ export function createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, st
     budgetOut.textContent = Number(budget.value) >= max ? t().anyBudget : `${t().upTo} ${fmt(Number(budget.value))} ⃁`;
   }
 
+  /* The zone list: each zone's colour (every zone's, for «أي منطقة») and how many available booths in it fit the budget
+     and size chosen now. */
+  const swatch = (z) => (z ? S.zoneColour(z) : `conic-gradient(${zones.map((c, i) => `${S.zoneColour(c)} ${(i * 100) / zones.length}% ${((i + 1) * 100) / zones.length}%`).join(', ')})`);
+  function fillZones(cap) {
+    const fit = available().filter((b) => price(b) <= cap && (!choice.area || b.area === choice.area));
+    const n = (z) => fit.filter((b) => !z || b.cat === z).length;
+    const row = (el, z) => {
+      const dot = $('.pick__dot', el);
+      dot.style.setProperty('--z', swatch(z));
+      dot.classList.toggle('pick__dot--all', !z);
+      $('.pick__name', el).textContent = z ? zoneName(z) : t().anyZone;
+      $('.pick__n', el).textContent = t().nFree(n(z));
+    };
+    row(pickBtn, choice.zone);
+    pickList.replaceChildren();
+    for (const z of ['', ...zones]) {
+      const li = document.createElement('li');
+      li.className = 'pick__opt';
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.dataset.v = z;
+      li.setAttribute('aria-selected', String(choice.zone === z));
+      li.classList.toggle('is-empty', !n(z));
+      li.innerHTML = '<i class="pick__dot"></i><span class="pick__name"></span><small class="pick__n"></small><svg class="pick__tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+      row(li, z);
+      pickList.appendChild(li);
+    }
+  }
+  function openPick() {
+    pickList.hidden = false;
+    pickBtn.setAttribute('aria-expanded', 'true');
+    const on = pickList.querySelector('[aria-selected="true"]') || pickList.firstElementChild;
+    on?.focus({ preventScroll: true });
+    // The whole list in view: on a phone the panel is a sheet, and the list would open below its edge.
+    pickList.scrollIntoView({ block: 'nearest', behavior: S.rig.reduce ? 'auto' : 'smooth' });
+  }
+  function closePick(focus = false) {
+    if (pickList.hidden) return;
+    pickList.hidden = true;
+    pickBtn.setAttribute('aria-expanded', 'false');
+    if (focus) pickBtn.focus();
+  }
+  function choose(z) { choice.zone = z; closePick(true); run(true); }
+
   /* The booths that fit; lit on the plan, framed, listed. */
   function run(frame) {
     const cap = Number(budget.value) >= Number(budget.max) ? Infinity : Number(budget.value);
     choice.budget = cap;
     const found = available().filter((b) => price(b) <= cap && (!choice.area || b.area === choice.area) && (!choice.zone || b.cat === choice.zone));
     found.sort(choice.sort === 'door' ? (a, b) => metres(a) - metres(b) || price(a) - price(b) : (a, b) => price(a) - price(b) || b.area - a.area);
+    fillZones(cap);
     S.match = new Set(found.map((b) => b.id));
     paint();
     count.textContent = found.length ? t().found(found.length) : t().foundNone;
@@ -111,6 +152,7 @@ export function createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, st
     S.rig.aim();
   }
   function hide() {
+    closePick();
     box.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     S.rig.aim();
@@ -129,7 +171,23 @@ export function createFinder({ S, select, t, zoneName, fmt, paint, bestRoute, st
   $('[data-action="finder-reset"]', box).addEventListener('click', () => { Object.assign(choice, { budget: Infinity, area: 0, zone: '', sort: 'price' }); build(); run(true); });
   budget.addEventListener('input', () => { showBudget(); run(false); });
   budget.addEventListener('change', () => run(true));
-  zoneSel.addEventListener('change', () => { choice.zone = zoneSel.value; run(true); });
+  pickBtn.addEventListener('click', () => (pickList.hidden ? openPick() : closePick()));
+  pickBtn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openPick(); } });
+  pickList.addEventListener('click', (e) => { const li = e.target.closest('.pick__opt'); if (li) choose(li.dataset.v); });
+  pickList.addEventListener('keydown', (e) => {
+    const items = [...pickList.children];
+    const i = items.indexOf(document.activeElement);
+    const to = (k) => { e.preventDefault(); items[Math.max(0, Math.min(items.length - 1, k))]?.focus(); };
+    if (e.key === 'ArrowDown') to(i + 1);
+    else if (e.key === 'ArrowUp') to(i - 1);
+    else if (e.key === 'Home') to(0);
+    else if (e.key === 'End') to(items.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (items[i]) choose(items[i].dataset.v); }
+    // Escape closes the list only, not the panel (the page's own Escape never hears it).
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePick(true); }
+    else if (e.key === 'Tab') closePick();
+  });
+  document.addEventListener('pointerdown', (e) => { if (!pick.contains(e.target)) closePick(); });
   for (const b of box.querySelectorAll('[data-sort] button')) b.addEventListener('click', () => { choice.sort = b.dataset.v; build(); run(false); });
 
   return {
