@@ -125,12 +125,28 @@
       </div>
       <p class="route__line" data-route-line></p>
     </div>
+    <div class="trylogo" data-trylogo hidden>
+      <button type="button" class="trylogo__try" data-action="try-logo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3h16v-3M12 4v11M7 9l5-5 5 5"/></svg>
+        <span data-trylogo-label>جرّب شعارك على الجناح</span>
+      </button>
+      <div class="trylogo__done" data-trylogo-done hidden>
+        <button type="button" class="trylogo__shot" data-action="logo-shot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg>
+          <span data-t="logoShot">حمّل صورة الجناح</span>
+        </button>
+        <button type="button" class="trylogo__mini" data-action="logo-change"><span data-t="logoChange">غيّر الشعار</span></button>
+        <button type="button" class="trylogo__mini" data-action="logo-remove"><span data-t="logoRemove">إزالة</span></button>
+      </div>
+      <p class="trylogo__note" data-t="logoNote">يبقى الشعار على جهازك، ولا يُرفع إلى أي مكان.</p>
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo-file hidden>
+    </div>
     <div class="card__actions">
       <a class="btn btn--primary" data-card-book target="_blank" rel="noopener"><span data-t="book">احجز هذا الجناح</span></a>
       <button type="button" class="btn btn--ghost" data-action="share"><span data-t="share">نسخ رابط الجناح</span></button>
     </div>
   </aside>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261128-5"></script>
 </body>
 </html>

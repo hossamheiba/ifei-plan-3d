@@ -9,6 +9,7 @@ import { buildGrid, bestRoute, drawRoute, clearRoute, animateRoute, currentRoute
 import { CameraRig } from './cameras.js';
 import { createRenderer, addLights, Pipeline, styleScene } from './render.js';
 import { createInteraction } from './interact.js';
+import { logoBoard, bandedShot, shotCamera } from './trylogo.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -87,6 +88,9 @@ function buildWorld() {
     contact: (a, b, dir, width, offset, y) => contacts.push({ a: a.clone(), b: b.clone(), dir: dir.clone().normalize(), width, offset, y }),
   };
   buildHall(ctx);
+  // A logo tried on a booth belonged to the world being replaced.
+  S.logoMesh = null;
+  S.logoOn = null;
   const stands = buildStands(ctx);
   ctx.atlas.build();
   const batches = { decals: new QuadBatch(), letters: new QuadBatch(), boards: new QuadBatch(), conceptBoards: new QuadBatch(), screens: new QuadBatch() };
@@ -181,7 +185,9 @@ function covers() {
   take($('[data-bar]').getBoundingClientRect());
   if (!panel.classList.contains('is-closed')) take(panel.getBoundingClientRect());
   if (!card.hidden) {
-    if (card.offsetWidth >= innerWidth * 0.8) take({ left: 0, right: innerWidth, width: innerWidth, top: innerHeight - card.offsetHeight, bottom: innerHeight });
+    // On a phone the card is a sheet at the bottom, however tall it grows (taller than half the screen, the general
+    // rule took it for a cover at the top, and the free part of the screen came out negative).
+    if (card.offsetWidth >= innerWidth * 0.8) out.b = Math.max(out.b, card.offsetHeight + 8);
     else take(card.getBoundingClientRect());
   }
   if (!app.classList.contains('is-embed')) out.b = Math.max(out.b, 76);
@@ -198,6 +204,7 @@ function hallPoints() {
 function select(id, { move = true } = {}) {
   const b = S.data.booths.find((x) => x.id === id);
   if (!b) return;
+  if (S.logoOn && S.logoOn !== id) removeLogo();
   S.selected = b;
   S.fresh = false;
   S.route = bestRoute(b, S.doorChoice);
@@ -217,6 +224,7 @@ function select(id, { move = true } = {}) {
   ui?.markList();
 }
 function deselect() {
+  removeLogo();
   S.selected = null;
   S.route = null;
   clearRoute(S.world);
@@ -261,7 +269,89 @@ function fillCard(b, route) {
   const book = $('[data-card-book]', card);
   book.hidden = state !== 'available';
   book.href = `https://ifei-sa.com/${S.lang}/exhibition?booth=${encodeURIComponent(b.id)}#plan`;
+  fillLogo(b);
   card.hidden = false;
+}
+
+/* ─── «جرّب شعارك على الجناح» (js/trylogo.js): only on an available booth; the logo stays in the browser ─── */
+const logoFile = $('[data-logo-file]');
+const mark = new Image();
+mark.src = 'img/ifei-mark-white.svg';
+function fillLogo(b) {
+  const box = $('[data-trylogo]', card);
+  if (!box) return;
+  box.hidden = stateOf(b) !== 'available';
+  if (box.hidden) return;
+  const on = S.logoOn === b.id;
+  $('[data-action="try-logo"]', card).hidden = on;
+  $('[data-trylogo-done]', card).hidden = !on;
+  $('[data-trylogo-label]', card).textContent = S.logoImg ? t().logoHere : t().tryLogo;
+}
+function removeLogo() {
+  if (!S.logoMesh) { S.logoOn = null; return; }
+  S.world.remove(S.logoMesh);
+  S.logoMesh.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } });
+  S.logoMesh = null;
+  S.logoOn = null;
+  S.renderer.shadowMap.needsUpdate = true;
+  wake();
+}
+function putLogo() {
+  const b = S.selected;
+  if (!b || !S.logoImg || stateOf(b) !== 'available') return;
+  removeLogo();
+  const { group, view, points } = logoBoard(b, S.logoImg, { maxAniso: S.renderer.capabilities.getMaxAnisotropy() });
+  S.world.add(group);
+  S.logoMesh = group;
+  S.logoOn = b.id;
+  S.logoView = { view, points };
+  S.renderer.shadowMap.needsUpdate = true;
+  S.fresh = false;
+  // Far enough for the whole booth in the part of the screen the card leaves free (on a phone, above the card).
+  const fit = S.rig.distanceToFit(points, view.target, view.phi, view.theta);
+  S.rig.flyP({ ...view, r: fit < 60 ? Math.max(view.r, fit) : view.r }, 1300);
+  fillLogo(b);
+  wake();
+}
+function readLogo(file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    if (S.logoUrl) URL.revokeObjectURL(S.logoUrl);
+    S.logoUrl = url;
+    S.logoImg = img;
+    putLogo();
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+/* The picture: always 1600 × 1000 whatever the screen, the booth fitted in it, the route and the booth's tag set aside,
+   a band naming the booth. The renderer is put back at once; only the encoding waits. */
+async function logoShot() {
+  const b = S.selected;
+  if (!b || !S.logoView) return;
+  const fx = currentRoute();
+  if (fx) fx.group.visible = false;
+  const dpr = S.renderer.getPixelRatio();
+  S.renderer.setPixelRatio(1);
+  S.renderer.setSize(1600, 1000, false);
+  S.renderer.render(S.scene, shotCamera(S.rig.pcam, S.logoView.view, S.logoView.points, 1.6));
+  const w = t();
+  const picture = bandedShot(canvas, [`${w.booth} ${b.id} · ${zoneName(b.cat)}`, `${b.area} ${w.sqm} · ${w.subtitle}`], mark.complete ? mark : null);
+  S.renderer.setPixelRatio(dpr);
+  S.pipeline.resize(S.rig.w, S.rig.h);
+  if (fx) fx.group.visible = true;
+  wake();
+  const blob = await new Promise((resolve) => picture.toBlob(resolve, 'image/png'));
+  if (!blob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `IFEi2027-${b.id}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /* ─── Pointing ─── */
@@ -523,6 +613,12 @@ async function main() {
   $('[data-action="turn-right"]').addEventListener('click', () => S.rig.turn(Math.PI / 6));
   $('[data-action="fit"]').addEventListener('click', () => S.rig.home());
   $('[data-action="close"]').addEventListener('click', deselect);
+  // (Guarded: an older cached page without these buttons must still run the plan.)
+  $('[data-action="try-logo"]')?.addEventListener('click', () => (S.logoImg ? putLogo() : logoFile?.click()));
+  $('[data-action="logo-change"]')?.addEventListener('click', () => logoFile?.click());
+  $('[data-action="logo-remove"]')?.addEventListener('click', () => { removeLogo(); if (S.selected) fillLogo(S.selected); });
+  $('[data-action="logo-shot"]')?.addEventListener('click', logoShot);
+  logoFile?.addEventListener('change', () => { readLogo(logoFile.files?.[0]); logoFile.value = ''; });
   $('[data-action="panel"]').addEventListener('click', () => {
     const closed = panel.classList.toggle('is-closed');
     $('[data-action="panel"]').setAttribute('aria-expanded', String(!closed));

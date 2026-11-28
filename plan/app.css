@@ -280,6 +280,15 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 /* Inside a page (?embed), before it is opened: only the hall, still. The page lays its own button over it. */
 .app.is-embed .bar, .app.is-embed .panel, .app.is-embed .dock, .app.is-embed .card, .app.is-embed .tip { display: none !important; }
 .app.is-embed .scene { pointer-events: none; }
+/* «جرّب شعارك على الجناح» */
+.trylogo { margin-block-start: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: #fff; border: 1px dashed #cdb98b; }
+.trylogo__try, .trylogo__shot { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 40px; border: 0; border-radius: 10px; background: var(--deep); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+.trylogo__try { inline-size: 100%; }
+.trylogo__try svg, .trylogo__shot svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.trylogo__done { display: flex; gap: 6px; }
+.trylogo__shot { flex: 1; font-size: 13.5px; }
+.trylogo__mini { min-block-size: 40px; padding: 0 10px; border: 1px solid #d9d0bf; border-radius: 10px; background: transparent; color: var(--deep); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+.trylogo__note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
 /* Moved like a map: a hand that grabs the floor. */
 .scene { cursor: grab; }
 .scene:active { cursor: grabbing; }
