@@ -51,11 +51,33 @@
 .p3d.is-open { border-radius: 0; }
 .p3d.is-open .p3d__shield { display: none; }
 
+/* ─── ad spaces (the live page's two, in design 2's frame) ─── */
+@font-face { font-family: 'Riyal'; src: url('plan/fonts/noto-naskh-riyal.woff2') format('woff2'); unicode-range: U+20C1; }
+.riyal { font-family: 'Riyal', var(--f); }
+.bad { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; margin-top: clamp(40px, 5vw, 70px); padding: clamp(18px, 2vw, 28px); border-radius: 24px; background: var(--white); box-shadow: 0 24px 50px -36px rgba(8, 57, 62, .45); }
+.bad__frame { position: relative; display: grid; place-items: center; align-content: center; gap: 4px; border-radius: 16px; border: 2px dashed var(--em-50); background: repeating-linear-gradient(135deg, rgba(4, 178, 147, .05) 0 14px, transparent 14px 28px); color: var(--deep); text-align: center; }
+.bad__frame--box { aspect-ratio: 400 / 144; }
+.bad__frame--strip { aspect-ratio: 2400 / 320; }
+.bad__no { position: absolute; top: 12px; inset-inline-start: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 14px; font-weight: 800; }
+.bad__here { font-size: clamp(17px, 1.6vw, 22px); font-weight: 800; }
+.bad__size { font-size: 13px; color: var(--muted); }
+.bad__where { font-size: 13.5px; font-weight: 700; color: var(--em); }
+.bad__info h3 { margin-top: 4px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 800; color: var(--ink); }
+.bad__info > p:not(.bad__where):not(.bad__price) { margin-top: 2px; font-size: 15px; color: var(--muted); }
+.bad__price { margin: 12px 0 14px; font-size: 14px; color: var(--muted); }
+.bad__price b { font-size: 22px; font-weight: 800; color: var(--ink); }
+.bad--strip { grid-template-columns: minmax(0, 1fr); }
+.bad--strip .bad__info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; }
+.bad--strip .bad__info > * { grid-column: 1; }
+.bad--strip .bad__price { grid-column: 2; grid-row: 1 / span 2; margin: 0; text-align: end; }
+.bad--strip .lnk { grid-column: 2; grid-row: 3; justify-self: end; }
+.bads { padding: clamp(60px, 7vw, 100px) 0 0; }
+
 /* ─── zones ─── */
 .bzones { position: relative; padding: clamp(70px, 8vw, 120px) 0; background: var(--deep); color: #fff; overflow: hidden; }
 .head--light .title { color: #fff; }
 .head--light::after { background: #fff; }
-.bzones__hint { margin-top: -12px; font-size: 15px; color: var(--deep-10); }
+.bzones__hint { font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, .86); }
 .bzones__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
 .bzone { position: relative; display: grid; gap: 4px; width: 100%; min-height: 128px; padding: 22px 22px 18px; border-radius: 18px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .1); color: #fff; text-align: start; transition: transform .6s var(--ease), background-color .4s, border-color .4s; overflow: hidden; }
 .bzone::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--z); }
@@ -99,6 +121,9 @@
   .bhero .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .bhero__ticket-wrap { justify-items: center; margin-top: 30px; }
   .bsteps__list { grid-template-columns: minmax(0, 1fr); }
+  .bad, .bad--strip .bad__info { grid-template-columns: minmax(0, 1fr); }
+  .bad--strip .bad__price, .bad--strip .lnk { grid-column: 1; grid-row: auto; justify-self: start; text-align: start; margin: 10px 0 12px; }
+  .bad__frame--strip { aspect-ratio: 2400 / 640; }
   .p3d-slot { aspect-ratio: 4 / 5; max-height: 74vh; }
   .p3d { border-radius: 20px; }
   .p3d__cta { min-height: 48px; padding: 0 20px; font-size: 15.5px; }
