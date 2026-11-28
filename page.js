@@ -1,8 +1,7 @@
 /* The booths page: the hero plays in (stripes drawn, title rising, the ticket turning in, its numbers counting, the
-   landmark line drawn right to left); the figures and the zones come from the plan's own data, by the plan's own
-   rules; the 3D plan sits in the page still, and opens to the whole screen (on a zone, from a zone's card). */
+   landmark line drawn right to left); the figures come from the plan's own data, by the plan's own rules; the 3D plan
+   sits in the page still, and opens to the whole screen. */
 import { stateOf } from './plan/js/data.js';
-import { ZONE } from './plan/js/config.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -113,26 +112,6 @@ function planFrame() {
   return { openPlan };
 }
 
-/* ─── the zones, from the plan's data, by the plan's rules ─── */
-function zones(data, plan) {
-  const ul = $('[data-zones]');
-  const name = (cat) => (cat === 'unassigned' ? 'منطقة عامة' : data.categories[cat]?.ar || cat);
-  const cats = [...new Set(data.booths.map((b) => b.cat))].sort((a, b) => (a === 'unassigned') - (b === 'unassigned') || name(a).localeCompare(name(b), 'ar'));
-  cats.forEach((cat, i) => {
-    const all = data.booths.filter((b) => b.cat === cat);
-    const free = all.filter((b) => stateOf(b) === 'available').length;
-    const li = document.createElement('li');
-    li.innerHTML = `<button type="button" class="bzone" style="--z:${ZONE[cat] || ZONE.unassigned};--f:${all.length ? free / all.length : 0};--d:${(i % 4) * 0.08}s">
-      <span class="bzone__name"></span>
-      <span class="bzone__count"><b class="num">${free}</b> متاح من <span class="num">${all.length}</span></span>
-      <span class="bzone__bar"><u></u></span>
-      <span class="bzone__go">على المخطط <i class="arr"></i></span></button>`;
-    li.querySelector('.bzone__name').textContent = name(cat);
-    li.querySelector('button').addEventListener('click', () => plan.openPlan({ type: 'plan:zone', zone: cat }));
-    ul.appendChild(li);
-  });
-}
-
 /* ─── the header: solid once the page moves; the menu on narrow screens ─── */
 function header() {
   const hdr = $('#hdr');
@@ -151,12 +130,12 @@ function reveals() {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { rootMargin: '0px 0px -8% 0px' });
-  for (const el of $$('.rv, .bzone')) io.observe(el);
+  for (const el of $$('.rv')) io.observe(el);
 }
 
 async function main() {
   header();
-  const plan = planFrame();
+  planFrame();
   $$('.bhero__stripes line').forEach((l, i) => { l.setAttribute('pathLength', '1'); l.style.setProperty('--i', i); });
   const data = await fetch('plan/data/plan.json').then((r) => r.json()).catch(() => null);
   try { await document.fonts.ready; } catch { /* the page shows anyway */ }
@@ -173,7 +152,6 @@ async function main() {
     count($('[data-count="held"]'), n('held'), 1100, 1350);
     const when = new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(data.generated));
     $('[data-when]').textContent = `حالة الأجنحة كما في الموقع: ${when}`;
-    zones(data, plan);
   }
   reveals();
 }
